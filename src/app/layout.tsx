@@ -24,6 +24,9 @@ export const metadata: Metadata = {
     description:
       '출생연도·성별·고위험군 조건으로 2027년 국가건강검진 0원·10%·제외 항목을 한눈에 확인하세요.',
   },
+  twitter: {
+    card: 'summary_large_image',
+  },
 };
 
 export default function RootLayout({

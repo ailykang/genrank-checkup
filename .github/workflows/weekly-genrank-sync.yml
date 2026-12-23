@@ -1,0 +1,27 @@
+name: weekly-genrank-check
+
+# 매주 월요일 09:00(KST)에 빌드가 깨지지 않았는지, GenRank 사이트가 열리는지 확인한다.
+# 주의: 이 워크플로는 GenRank 답 데이터를 다시 수집하지 않는다. data/answers.json 갱신은 수동이다.
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 타입 검사
+        run: npm run typecheck
+      - name: 테스트
+        run: npm test
+      - name: 빌드
+        run: npm run build
+      - name: GenRank 사이트 응답 확인
+        run: curl --fail --silent --show-error --output /dev/null --max-time 30 https://www.genrank.com

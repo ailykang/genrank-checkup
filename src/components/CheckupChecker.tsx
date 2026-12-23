@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   MAX_BIRTH_YEAR,
   MIN_BIRTH_YEAR,
@@ -9,7 +9,11 @@ import {
   evaluateCheckup2027,
   type Sex,
 } from '@/lib/checkup-rules';
+import { buildShareQuery, parseShareQuery } from '@/lib/compare';
 import type { PaidItemCount } from '@/lib/answers-data';
+
+const nameList = (items: { name: string }[]) =>
+  items.map((item) => item.name).join(', ') || '없음';
 
 interface CheckupCheckerProps {
   paidItemCounts: PaidItemCount[];
@@ -52,6 +56,11 @@ export function CheckupChecker({
   const [icsMonth, setIcsMonth] = useState<number>(3);
   const [copyMessage, setCopyMessage] = useState<string>('');
   const [icsMessage, setIcsMessage] = useState<string>('');
+  const [compareOn, setCompareOn] = useState(false);
+  const [yearB, setYearB] = useState<number>(1961);
+  const [yearBText, setYearBText] = useState<string>('1961');
+  const [sexB, setSexB] = useState<Sex>('female');
+  const [shareMessage, setShareMessage] = useState<string>('');
 
   const isYearValid =
     /^\d{4}$/.test(birthYearText) &&
@@ -69,6 +78,25 @@ export function CheckupChecker({
   );
 
   const evaluation = useMemo(() => evaluateCheckup2027(input), [input]);
+  // 가족은 사무직 여부·고위험군을 묻지 않고 기본 조건으로 계산한다
+  const evaluationB = useMemo(
+    () =>
+      evaluateCheckup2027({
+        birthYear: yearB,
+        sex: sexB,
+        isNonOfficeWorker: false,
+        isHighRiskLiverOrLung: false,
+      }),
+    [yearB, sexB]
+  );
+  const commonNames = useMemo(() => {
+    const idsB = new Set(
+      [...evaluationB.freeItems, ...evaluationB.copay10Items].map((item) => item.id)
+    );
+    return [...evaluation.freeItems, ...evaluation.copay10Items]
+      .filter((item) => idsB.has(item.id))
+      .map((item) => item.name);
+  }, [evaluation, evaluationB]);
   const phoneScript = useMemo(
     () => buildPhoneScript(input, evaluation),
     [input, evaluation]
@@ -116,13 +144,13 @@ export function CheckupChecker({
     }
   }
 
-  async function handleCopyScript() {
+  async function copyText(text: string): Promise<boolean> {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(phoneScript);
+        await navigator.clipboard.writeText(text);
       } else {
         const ta = document.createElement('textarea');
-        ta.value = phoneScript;
+        ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.left = '-9999px';
@@ -131,11 +159,55 @@ export function CheckupChecker({
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-      setCopyMessage('전화 질문을 복사했습니다.');
+      return true;
     } catch {
-      setCopyMessage('자동 복사가 막혀 있습니다. 위 문장을 길게 눌러 복사해 주세요.');
+      return false;
     }
   }
+
+  async function handleCopyScript() {
+    setCopyMessage(
+      (await copyText(phoneScript))
+        ? '전화 질문을 복사했습니다.'
+        : '자동 복사가 막혀 있습니다. 위 문장을 길게 눌러 복사해 주세요.'
+    );
+  }
+
+  function handleYearBChange(raw: string) {
+    const digitsOnly = raw.replace(/[^\d]/g, '').slice(0, 4);
+    setYearBText(digitsOnly);
+    const parsed = Number(digitsOnly);
+    if (digitsOnly.length === 4 && parsed >= MIN_BIRTH_YEAR && parsed <= MAX_BIRTH_YEAR) {
+      setYearB(parsed);
+      setShareMessage('');
+    }
+  }
+
+  async function handleShareCompare() {
+    const url = `${window.location.origin}${window.location.pathname}${buildShareQuery(
+      { birthYear, sex },
+      { birthYear: yearB, sex: sexB }
+    )}`;
+    setShareMessage(
+      (await copyText(url))
+        ? '비교 링크를 복사했습니다. 링크에 두 사람의 출생연도·성별이 들어 있으니 믿는 사람에게만 보내세요.'
+        : `자동 복사가 막혀 있습니다. 직접 복사해 주세요: ${url}`
+    );
+  }
+
+  // 공유 링크(?a=1987f&b=1961f)로 들어오면 두 사람 입력을 채우고 바로 결과를 보여 준다
+  useEffect(() => {
+    const { a, b } = parseShareQuery(window.location.search);
+    if (!a || !b) return;
+    setBirthYear(a.birthYear);
+    setBirthYearText(String(a.birthYear));
+    setSex(a.sex);
+    setYearB(b.birthYear);
+    setYearBText(String(b.birthYear));
+    setSexB(b.sex);
+    setCompareOn(true);
+    setRevealed(true);
+  }, []);
 
   function handleDownloadIcs() {
     const ics = buildIcsContent(input, evaluation, icsMonth);
@@ -276,6 +348,64 @@ export function CheckupChecker({
             </span>
           </label>
         </div>
+        <div style={{ marginTop: 16 }}>
+          <button
+            type="button"
+            className="preset-chip"
+            aria-pressed={compareOn}
+            onClick={() => {
+              setCompareOn((on) => !on);
+              setShareMessage('');
+            }}
+          >
+            {compareOn ? '가족 비교 끄기' : '+ 부모님·배우자 함께 비교'}
+          </button>
+        </div>
+        {compareOn && (
+          <fieldset className="sex-fieldset" style={{ marginTop: 12 }}>
+            <legend className="field-label">함께 볼 가족</legend>
+            <label htmlFor="birth-year-b" className="skip-link">
+              가족 출생연도
+            </label>
+            <input
+              id="birth-year-b"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={4}
+              className="year-input"
+              value={yearBText}
+              onChange={(e) => handleYearBChange(e.target.value)}
+              aria-describedby="birth-year-b-hint"
+            />
+            <p id="birth-year-b-hint" className="field-hint">
+              {MIN_BIRTH_YEAR}~{MAX_BIRTH_YEAR} 사이 4자리 출생연도. 가족은 사무직 여부·고위험군을
+              묻지 않고 기본 조건으로 계산합니다.
+            </p>
+            <div className="sex-options">
+              <label className={`sex-option${sexB === 'female' ? ' selected' : ''}`}>
+                <input
+                  type="radio"
+                  name="sex-b"
+                  value="female"
+                  checked={sexB === 'female'}
+                  onChange={() => setSexB('female')}
+                />
+                여성
+              </label>
+              <label className={`sex-option${sexB === 'male' ? ' selected' : ''}`}>
+                <input
+                  type="radio"
+                  name="sex-b"
+                  value="male"
+                  checked={sexB === 'male'}
+                  onChange={() => setSexB('male')}
+                />
+                남성
+              </label>
+            </div>
+          </fieldset>
+        )}
         {!revealed && (
           <button
             type="button"
@@ -302,6 +432,60 @@ export function CheckupChecker({
           {evaluation.notEligibleItems.length}건
         </span>
       </div>
+
+      {compareOn && (
+        <section
+          className="panel"
+          aria-labelledby="compare-heading"
+          style={{ marginBottom: 16 }}
+        >
+          <h2 id="compare-heading">올해 같이 받을 것 · 나와 가족 비교</h2>
+          <div className="buckets-grid">
+            {[
+              { label: '나', ev: evaluation },
+              { label: '가족', ev: evaluationB },
+            ].map(({ label, ev }) => (
+              <article key={label} className="bucket">
+                <div className="bucket-header">
+                  <h3 className="bucket-title">
+                    {label}: {ev.birthYear}년생 ({ev.age}세 ·{' '}
+                    {ev.sex === 'female' ? '여성' : '남성'} ·{' '}
+                    {ev.isOddBirthYear ? '홀수년' : '짝수년'})
+                  </h3>
+                </div>
+                <p className="item-detail">
+                  <strong>0원 {ev.freeItems.length}건</strong> {nameList(ev.freeItems)}
+                </p>
+                <p className="item-detail">
+                  <strong>10% {ev.copay10Items.length}건</strong> {nameList(ev.copay10Items)}
+                </p>
+                <p className="item-reason">
+                  2027년 대상 아님 {ev.notEligibleItems.length}건
+                </p>
+              </article>
+            ))}
+          </div>
+          <p className="inline-note">
+            {commonNames.length > 0
+              ? `둘 다 2027년에 받을 수 있는 것: ${commonNames.join(', ')}`
+              : '2027년에 둘 다 받을 수 있는 항목이 없습니다. 한 사람씩 확인해 주세요.'}
+          </p>
+          <div className="action-row">
+            <button type="button" className="btn-primary" onClick={handleShareCompare}>
+              비교 링크 복사하기
+            </button>
+            {shareMessage && (
+              <span className="copy-feedback" role="status" aria-live="polite">
+                {shareMessage}
+              </span>
+            )}
+          </div>
+          <p className="field-hint">
+            링크에는 두 사람의 출생연도·성별만 담깁니다. 사무직 여부·고위험군 체크는 담기지 않아,
+            받는 사람 화면에서는 꺼진 상태로 계산됩니다.
+          </p>
+        </section>
+      )}
 
       {/* 3 Buckets */}
       <div className="buckets-grid">

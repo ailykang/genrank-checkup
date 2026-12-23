@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckupChecker } from '@/components/CheckupChecker';
+import { ContrastChart } from '@/components/ContrastChart';
 import { JsonLd } from '@/components/JsonLd';
 import { loadAnswersDataset } from '@/lib/answers-data';
 import { AGE_GROUPS, CONFIRMED_METRICS } from '@/lib/checkup-rules';
@@ -44,6 +45,8 @@ export default function HomePage() {
           것을 바로 가릅니다.
         </p>
       </header>
+
+      <ContrastChart />
 
       <CheckupChecker
         paidItemCounts={answersData.paidItemCounts}

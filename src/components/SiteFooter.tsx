@@ -18,8 +18,8 @@ export function SiteFooter() {
         </div>
         <p style={{ margin: '0 0 6px' }}>{DISCLAIMER_TEXT}</p>
         <p style={{ margin: 0 }}>
-          입력한 출생연도·성별·조건은 브라우저 안에서만 계산되며 서버로 전송하거나 URL에 남기지
-          않습니다.
+          입력한 출생연도·성별·조건은 브라우저 안에서만 계산되며 서버로 전송하지 않습니다. 주소(URL)에는
+          &lsquo;비교 링크 복사하기&rsquo;를 눌렀을 때만 출생연도·성별이 담깁니다.
         </p>
       </div>
     </footer>
