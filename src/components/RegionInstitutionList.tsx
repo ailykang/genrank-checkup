@@ -117,7 +117,25 @@ export function RegionInstitutionList({
           ))}
         </ul>
       ) : (
-        <p className="empty-note">조건에 맞는 검진기관이 없습니다.</p>
+        <div role="status">
+          <p className="empty-note">
+            조건에 맞는 검진기관이 없습니다. 검색어나 시군구를 바꿔 다시 찾아 보세요.
+          </p>
+          <div className="action-row">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setQuery('');
+                setSelectedSigungu('all');
+                setOnlyGeneral(false);
+                setVisibleCount(PAGE_SIZE);
+              }}
+            >
+              검색·필터 모두 지우기
+            </button>
+          </div>
+        </div>
       )}
 
       {remaining > 0 && (

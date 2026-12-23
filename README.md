@@ -47,7 +47,32 @@ GenRank에 수집된 건강검진 질문 11개·고유 AI 답 231편(`2026-09-27
 - **단어 검사의 한계**: `data/answers.json`에서 코드로 계산한 질문별·유료 항목별 개수는 텍스트 키워드 일치 여부(단어 검사) 기준이며 문맥 해석을 대체하지 않습니다.
 - **검진기관 데이터 범위**: `data/institutions.csv` 원본에 전화번호·주소·토요일 운영 여부가 없으므로 해당 정보는 제공하거나 추정하지 않습니다.
 
-## 6. 검증 명령어
+## 6. 실행 방법
+
+```bash
+npm install
+npm run dev        # http://127.0.0.1:3218
+npm run typecheck
+npm test
+npm run build      # 약 52쪽 정적 생성
+```
+
+환경변수는 선택입니다. `NEXT_PUBLIC_SITE_URL`에 배포 주소를 넣으면 사이트맵·canonical이 그 주소를 씁니다. API 키는 필요 없습니다.
+
+## 7. GenRank 데이터 사용 방식
+
+- 앱은 실행 중에 GenRank API를 호출하지 않습니다. 미리 수집한 `data/answers.json`(답 본문·질문 slug·측정 주)과 `data/questions.raw.json`(질문 id·slug·text)을 빌드 때 읽어 집계합니다.
+- 화면의 원문 링크는 질문 slug로 만듭니다: `https://www.genrank.com/ko-kr/q/{slug}` (`src/lib/answers-data.ts`).
+- 홈·질문 11쪽·푸터에 GenRank 링크가 서버 렌더링 HTML 그대로 들어 있습니다.
+- 수집에 쓴 GenRank API(v2, 키 필요): `GET /api/v2/questions/results?language=ko`(최신 주), `GET /api/v2/questions/{slug}/results?language=ko&week=YYYY-MM-DD`(지난 주). 수집은 2026-12-23에 한 번 했고 앱 배포본에는 키가 없습니다.
+
+## 8. 안정성
+
+- 검진기관 검색 결과가 비면 안내 문구와 `검색·필터 모두 지우기` 버튼이 나옵니다.
+- 화면 오류는 `error.tsx`가 안내와 `다시 시도`·`홈으로` 버튼을 보여 주고, 느린 응답은 `loading.tsx`가 상태 문구로 알립니다.
+- 위 동작은 `tests/stability.test.ts`가 소스 기준으로 확인합니다.
+
+## 9. 검증 명령어
 
 ```bash
 npm run typecheck

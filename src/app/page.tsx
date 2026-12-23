@@ -85,6 +85,14 @@ export default function HomePage() {
           </div>
         </div>
 
+        <p className="field-hint">
+          AI 답 원문과 측정 주는{' '}
+          <a href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">
+            GenRank.com
+          </a>
+          에서 확인할 수 있습니다.
+        </p>
+
         <div className="action-row">
           <Link href="/questions" className="btn-secondary">
             질문 11개별 AI 답 분석 보기
@@ -105,12 +113,23 @@ export default function HomePage() {
         </h2>
         <div className="link-grid">
           {answersData.questions.map((q) => (
-            <Link key={q.slug} href={`/questions/${q.slug}`} className="nav-card">
-              <span className="nav-card-title">{q.title}</span>
-              <span className="nav-card-meta">
-                답 {q.totalAnswers}편 · 국가검진 언급 {q.withNationalCheckup}편 (단어 검사)
-              </span>
-            </Link>
+            <div key={q.slug}>
+              <Link href={`/questions/${q.slug}`} className="nav-card">
+                <span className="nav-card-title">{q.title}</span>
+                <span className="nav-card-meta">
+                  답 {q.totalAnswers}편 · 국가검진 언급 {q.withNationalCheckup}편 (단어 검사)
+                </span>
+              </Link>
+              <a
+                href={q.genrankUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="field-hint"
+                style={{ display: 'block', marginTop: 6 }}
+              >
+                GenRank 원문 보기 ↗
+              </a>
+            </div>
           ))}
         </div>
       </section>

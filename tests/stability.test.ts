@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+
+const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+
+describe('안정성 안내와 GenRank 링크 (소스 기준 확인)', () => {
+  it('오류 화면에 안내 문구와 다시 시도 버튼이 있다', () => {
+    const src = read('src/app/error.tsx');
+    assert.ok(src.includes('role="alert"'));
+    assert.ok(src.includes('다시 시도'));
+    assert.ok(src.includes('reset()'));
+  });
+
+  it('로딩 화면이 느린 응답을 상태 문구로 알린다', () => {
+    const src = read('src/app/loading.tsx');
+    assert.ok(src.includes('role="status"'));
+    assert.ok(src.includes('응답이 늦어지면'));
+  });
+
+  it('검진기관 검색 결과가 비면 안내와 필터 지우기 버튼이 나온다', () => {
+    const src = read('src/components/RegionInstitutionList.tsx');
+    assert.ok(src.includes('조건에 맞는 검진기관이 없습니다'));
+    assert.ok(src.includes('검색·필터 모두 지우기'));
+  });
+
+  it('홈과 푸터의 서버 렌더링 HTML에 GenRank 링크가 있다', () => {
+    const home = read('src/app/page.tsx');
+    assert.ok(home.includes('href={q.genrankUrl}'));
+    assert.ok(home.includes('https://www.genrank.com'));
+    const footer = read('src/components/SiteFooter.tsx');
+    assert.ok(footer.includes('https://www.genrank.com'));
+    for (const src of [home, footer]) {
+      assert.ok(!src.includes("'use client'"), '링크가 서버 렌더링되려면 서버 컴포넌트여야 한다');
+    }
+  });
+});

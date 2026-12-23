@@ -12,6 +12,9 @@ export function SiteFooter() {
           <Link href="/regions">시도별 검진기관 17개</Link>
           <Link href="/sources">공식 출처</Link>
           <Link href="/methodology">조사 방법과 한계</Link>
+          <a href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">
+            AI 답 출처: GenRank.com
+          </a>
         </div>
         <p style={{ margin: '0 0 6px' }}>{DISCLAIMER_TEXT}</p>
         <p style={{ margin: 0 }}>
