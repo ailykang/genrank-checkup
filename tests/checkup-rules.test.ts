@@ -259,6 +259,15 @@ describe('2027년 국가건강검진 판정 규칙 (경계값 검증)', () => {
     assert.ok(ics.includes('DTSTART;VALUE=DATE:20270315'));
     assert.ok(ics.includes('BEGIN:VALARM'));
     assert.ok(ics.includes('END:VCALENDAR'));
+    assert.ok(ics.includes('1577-1000'), '공단 전화번호가 일정 메모에 들어간다');
+    assert.ok(ics.includes('검진 예약 잊지 않기'));
+    // 가족 일정은 별명이 제목에 붙고 UID가 사람마다 달라 캘린더에서 서로 덮어쓰지 않는다
+    const momInput = { ...input, birthYear: 1961, sex: 'female' as const };
+    const momIcs = buildIcsContent(momInput, evaluateCheckup2027(momInput), 3, '엄마');
+    assert.ok(momIcs.includes('[엄마]'));
+    const uid = (text: string) => /UID:(.+)/.exec(text)?.[1];
+    assert.notEqual(uid(ics), uid(momIcs));
+    assert.ok(momIcs.split('\r\n').every((line) => !line.includes('\n')), '줄바꿈은 CRLF만 쓴다');
 
     assert.equal(AGE_GROUPS.length, 14);
   });

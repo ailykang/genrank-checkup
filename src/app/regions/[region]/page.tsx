@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { RegionInstitutionList } from '@/components/RegionInstitutionList';
-import { DISCLAIMER_TEXT } from '@/lib/checkup-rules';
+import { DISCLAIMER_TEXT, NHIS_CALL_CENTER } from '@/lib/checkup-rules';
 import {
   REGIONS,
   findRegionSummary,
   loadInstitutionsDataset,
 } from '@/lib/institutions-data';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
 interface RegionPageProps {
   params: Promise<{ region: string }>;
@@ -32,13 +32,11 @@ export async function generateMetadata({
     ? `(일반검진 ${region.generalCount.toLocaleString('ko-KR')}곳 포함)`
     : '';
 
-  return {
+  return pageMetadata({
     title: `${region.name} 국가건강검진 지정기관 ${region.totalCount.toLocaleString('ko-KR')}곳 현황`,
     description: `${region.name} 국가건강검진 지정기관 ${region.totalCount.toLocaleString('ko-KR')}곳${generalText}, 시군구별 기관 수 및 기관명 목록 (2025-10-31 공공데이터포털 기준).`,
-    alternates: {
-      canonical: `/regions/${region.slug}`,
-    },
-  };
+    path: `/regions/${region.slug}`,
+  });
 }
 
 export default async function RegionDetailPage({ params }: RegionPageProps) {
@@ -88,7 +86,14 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
           <Link href="/" className="btn-primary">
             내 2027년 검진 대상·전화 질문 만들기
           </Link>
+          <a href={NHIS_CALL_CENTER.tel} className="btn-secondary">
+            공단 대상 조회 전화 {NHIS_CALL_CENTER.display}
+          </a>
         </div>
+        <p className="field-hint">
+          이 데이터에는 기관 전화번호가 없어, 검진 대상 확인과 기관 안내는 {NHIS_CALL_CENTER.name}(
+          {NHIS_CALL_CENTER.display})로 바로 걸 수 있게 했습니다.
+        </p>
       </header>
 
       <section className="panel" aria-labelledby="region-summary-heading">

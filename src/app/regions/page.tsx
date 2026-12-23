@@ -3,16 +3,13 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { DISCLAIMER_TEXT } from '@/lib/checkup-rules';
 import { loadInstitutionsDataset } from '@/lib/institutions-data';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '시도별 국가건강검진 지정기관 현황 (전국 17개 시도)',
-  description:
-    '공공데이터포털(2025-10-31 기준) 전국 17개 시도·시군구별 국가건강검진 지정기관 수와 기관명 목록입니다. 전화·주소·토요일 운영 여부는 포함되지 않습니다.',
-  alternates: {
-    canonical: '/regions',
-  },
-};
+  description: '공공데이터포털(2025-10-31 기준) 전국 17개 시도·시군구별 국가건강검진 지정기관 수와 기관명 목록입니다. 전화·주소·토요일 운영 여부는 포함되지 않습니다.',
+  path: '/regions',
+});
 
 export default function RegionsIndexPage() {
   const dataset = loadInstitutionsDataset();

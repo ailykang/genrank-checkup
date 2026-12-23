@@ -42,6 +42,11 @@ export function ContrastChart() {
                   {row.count}편
                 </span>
               </div>
+              <div className="row-source">
+                <a href="https://www.genrank.com" target="_blank" rel="noopener noreferrer" className="source-link">
+                  GenRank.com · {M.weekRangeLabel}
+                </a>
+              </div>
               <div
                 aria-hidden="true"
                 style={{
@@ -68,7 +73,11 @@ export function ContrastChart() {
         })}
       </ul>
       <p className="field-hint" style={{ marginTop: 12 }}>
-        막대 길이는 전체 {M.uniqueAnswerCount}편 대비 비율입니다. 건수를 센 방법과 한계는{' '}
+        출처:{' '}
+        <a href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">
+          GenRank.com 원문 ↗
+        </a>{' '}
+        · 측정 주 {M.weekRangeLabel}. 막대 길이는 전체 {M.uniqueAnswerCount}편 대비 비율입니다. 건수를 센 방법과 한계는{' '}
         <Link href="/methodology">조사 방법</Link>에서 볼 수 있습니다.
       </p>
     </section>

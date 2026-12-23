@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { FamilyChecklist } from '@/components/FamilyChecklist';
+import type { FamilyMember } from '@/lib/family-store';
 import {
   MAX_BIRTH_YEAR,
   MIN_BIRTH_YEAR,
+  NHIS_CALL_CENTER,
   buildIcsContent,
   buildPhoneScript,
   evaluateCheckup2027,
@@ -18,6 +21,9 @@ const nameList = (items: { name: string }[]) =>
 interface CheckupCheckerProps {
   paidItemCounts: PaidItemCount[];
   totalAnswers: number;
+  /** 단어 검사 개수 옆에 붙일 GenRank 원문 링크와 측정 주 */
+  genrankUrl: string;
+  weekRangeLabel: string;
 }
 
 const YEAR_PRESETS = [
@@ -46,6 +52,8 @@ const MONTHS_2027 = [
 export function CheckupChecker({
   paidItemCounts,
   totalAnswers,
+  genrankUrl,
+  weekRangeLabel,
 }: CheckupCheckerProps) {
   const [birthYear, setBirthYear] = useState<number>(1977);
   const [birthYearText, setBirthYearText] = useState<string>('1977');
@@ -209,18 +217,53 @@ export function CheckupChecker({
     setRevealed(true);
   }, []);
 
-  function handleDownloadIcs() {
-    const ics = buildIcsContent(input, evaluation, icsMonth);
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  function saveIcsFile(content: string, filename: string) {
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `2027-checkup-${String(icsMonth).padStart(2, '0')}.ics`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    setIcsMessage(`2027년 ${icsMonth}월 일정 파일(.ics)을 저장했습니다.`);
+  }
+
+  function handleDownloadIcs() {
+    saveIcsFile(
+      buildIcsContent(input, evaluation, icsMonth),
+      `2027-checkup-${String(icsMonth).padStart(2, '0')}.ics`
+    );
+    setIcsMessage(
+      `2027년 ${icsMonth}월 15일 일정 파일(.ics)을 받았습니다. 파일을 열면 휴대폰·PC 기본 캘린더에 등록됩니다(1주 전 알림).`
+    );
+  }
+
+  function handleFamilyIcs(member: FamilyMember) {
+    const memberInput = {
+      birthYear: member.birthYear,
+      sex: member.sex,
+      isNonOfficeWorker: false,
+      isHighRiskLiverOrLung: false,
+    };
+    saveIcsFile(
+      buildIcsContent(memberInput, evaluateCheckup2027(memberInput), icsMonth, member.nickname),
+      `2027-checkup-${member.birthYear}${member.sex === 'female' ? 'f' : 'm'}.ics`
+    );
+  }
+
+  function loadPerson(member: FamilyMember) {
+    applyYear(member.birthYear);
+    setSex(member.sex);
+    setRevealed(true);
+  }
+
+  function loadPair(a: FamilyMember, b: FamilyMember) {
+    loadPerson(a);
+    setYearB(b.birthYear);
+    setYearBText(String(b.birthYear));
+    setSexB(b.sex);
+    setCompareOn(true);
   }
 
   return (
@@ -406,6 +449,12 @@ export function CheckupChecker({
             </div>
           </fieldset>
         )}
+        <FamilyChecklist
+          current={{ birthYear, sex }}
+          onLoadOne={loadPerson}
+          onLoadPair={loadPair}
+          onDownloadIcs={handleFamilyIcs}
+        />
         {!revealed && (
           <button
             type="button"
@@ -431,6 +480,21 @@ export function CheckupChecker({
           0원 {evaluation.freeItems.length}건 · 10% {evaluation.copay10Items.length}건 · 대상 아님{' '}
           {evaluation.notEligibleItems.length}건
         </span>
+      </div>
+
+      {/* 결과 바로 아래: 일정 저장 · 공단 전화 */}
+      <div className="quick-actions" aria-label="결과 바로 실행">
+        <button type="button" className="btn-primary" onClick={handleDownloadIcs}>
+          검진 예약 잊지 않기 (.ics · {icsMonth}월 15일)
+        </button>
+        <a href={NHIS_CALL_CENTER.tel} className="btn-secondary">
+          공단에 대상 조회 전화 {NHIS_CALL_CENTER.display}
+        </a>
+        {icsMessage && (
+          <span className="copy-feedback" role="status" aria-live="polite">
+            {icsMessage}
+          </span>
+        )}
       </div>
 
       {compareOn && (
@@ -626,7 +690,11 @@ export function CheckupChecker({
         <p className="lead">
           GenRank AI 답 {totalAnswers}편에서 자주 추천되었지만 국가건강검진 기본·암검진 표에
           없어 추가 비용이 생길 수 있는 항목입니다. (개수는{' '}
-          <code>data/answers.json</code> 단어 검사 기준)
+          <code>data/answers.json</code> 단어 검사 기준 · 측정 주 {weekRangeLabel} ·{' '}
+          <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
+            GenRank.com 원문 ↗
+          </a>
+          )
         </p>
 
         <div className="paid-grid">
@@ -643,7 +711,10 @@ export function CheckupChecker({
                     {isHighlighted ? ' · 지금 확인' : ''}
                   </span>
                   <span className="paid-item-count">
-                    {item.count}/{totalAnswers}편 (단어 검사)
+                    {item.count}/{totalAnswers}편 (단어 검사) ·{' '}
+                    <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
+                      GenRank ↗
+                    </a>
                   </span>
                 </div>
                 <p className="paid-item-why">{item.whyPaid}</p>
@@ -669,6 +740,9 @@ export function CheckupChecker({
           <button type="button" className="btn-primary" onClick={handleCopyScript}>
             전화 질문 복사하기
           </button>
+          <a href={NHIS_CALL_CENTER.tel} className="btn-secondary">
+            {NHIS_CALL_CENTER.name} {NHIS_CALL_CENTER.display} 전화
+          </a>
           {copyMessage && (
             <span className="copy-feedback" role="status" aria-live="polite">
               {copyMessage}
@@ -706,11 +780,6 @@ export function CheckupChecker({
           <button type="button" className="btn-secondary" onClick={handleDownloadIcs}>
             2027년 일정 저장 (.ics)
           </button>
-          {icsMessage && (
-            <span className="copy-feedback" role="status" aria-live="polite">
-              {icsMessage}
-            </span>
-          )}
         </div>
       </section>
         </>

@@ -1,14 +1,18 @@
-name: weekly-genrank-check
+name: weekly-genrank-sync
 
-# 매주 월요일 09:00(KST)에 빌드가 깨지지 않았는지, GenRank 사이트가 열리는지 확인한다.
-# 주의: 이 워크플로는 GenRank 답 데이터를 다시 수집하지 않는다. data/answers.json 갱신은 수동이다.
+# 매주 월요일 09:00(KST): GenRank API를 실제로 호출해 최신 측정 주 저장본(data/questions.raw.json)을 갱신하고,
+# typecheck·test·build로 검증한 뒤 바뀐 것이 있으면 master에 커밋한다(커밋되면 Vercel이 자동 배포).
+# 필요: 저장소 Secrets → GENRANK_API_KEY
 on:
   schedule:
     - cron: '0 0 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  check:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,11 +21,26 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: GenRank API 호출·저장본 갱신
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: npm run sync:genrank
       - name: 타입 검사
         run: npm run typecheck
       - name: 테스트
         run: npm test
-      - name: 빌드
+      - name: 빌드 (페이지 렌더링 때 GenRank API 호출 포함)
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: npm run build
-      - name: GenRank 사이트 응답 확인
-        run: curl --fail --silent --show-error --output /dev/null --max-time 30 https://www.genrank.com
+      - name: 바뀐 저장본 커밋
+        run: |
+          if git diff --quiet -- data/questions.raw.json; then
+            echo "GenRank 측정 주 변화 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/questions.raw.json
+          git commit -m "data: GenRank 주간 저장본 갱신"
+          git push

@@ -8,16 +8,13 @@ import {
   DYSLIPIDEMIA_NOTE,
 } from '@/lib/checkup-rules';
 import { loadInstitutionsDataset } from '@/lib/institutions-data';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '조사 방법과 한계 (GenRank 231편 단어 검사·개인정보 무수집)',
-  description:
-    'GenRank 건강검진 AI 답 231편의 단어 검사 방식과 한계, 2027년 대상 판정 규칙, 개인정보 미저장 설계를 투명하게 공개합니다.',
-  alternates: {
-    canonical: '/methodology',
-  },
-};
+  description: 'GenRank 건강검진 AI 답 231편의 단어 검사 방식과 한계, 2027년 대상 판정 규칙, 개인정보 미저장 설계를 투명하게 공개합니다.',
+  path: '/methodology',
+});
 
 export default function MethodologyPage() {
   const answersData = loadAnswersDataset();

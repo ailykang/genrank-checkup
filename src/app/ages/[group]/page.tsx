@@ -11,7 +11,7 @@ import {
   evaluateCheckup2027,
   findAgeGroup,
 } from '@/lib/checkup-rules';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
 interface AgeGroupPageProps {
   params: Promise<{ group: string }>;
@@ -30,13 +30,11 @@ export async function generateMetadata({
     return { title: '연령대 정보를 찾을 수 없습니다' };
   }
 
-  return {
+  return pageMetadata({
     title: `${spec.decade}대 ${spec.sexLabel} 2027년 국가건강검진 대상·비용`,
     description: `2027년 ${spec.decade}대 ${spec.sexLabel}(홀수년 ${spec.oddBirthYearsIn2027[spec.oddBirthYearsIn2027.length - 1]}~${spec.oddBirthYearsIn2027[0]}년생)의 0원 일반검진, 10% 암검진, 연령 추가 항목과 짝수년 출생자 예외 기준.`,
-    alternates: {
-      canonical: `/ages/${spec.slug}`,
-    },
-  };
+    path: `/ages/${spec.slug}`,
+  });
 }
 
 export default async function AgeGroupDetailPage({ params }: AgeGroupPageProps) {

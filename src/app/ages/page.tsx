@@ -2,16 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { AGE_GROUPS, DISCLAIMER_TEXT } from '@/lib/checkup-rules';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '연령·성별 2027년 국가건강검진 대상 안내 (20~80대 남·녀 14종)',
-  description:
-    '20대부터 80대까지 남·녀별 2027년 국가건강검진과 6대 암검진 0원·10%·제외 항목, 출생연도 홀짝 기준과 연령별 추가 검사를 정리했습니다.',
-  alternates: {
-    canonical: '/ages',
-  },
-};
+  description: '20대부터 80대까지 남·녀별 2027년 국가건강검진과 6대 암검진 0원·10%·제외 항목, 출생연도 홀짝 기준과 연령별 추가 검사를 정리했습니다.',
+  path: '/ages',
+});
 
 export default function AgesIndexPage() {
   const jsonLd = {

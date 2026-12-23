@@ -3,21 +3,28 @@ import Link from 'next/link';
 import { CheckupChecker } from '@/components/CheckupChecker';
 import { ContrastChart } from '@/components/ContrastChart';
 import { JsonLd } from '@/components/JsonLd';
+import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
+import { getGenrankLive } from '@/lib/genrank-api';
 import { loadAnswersDataset } from '@/lib/answers-data';
 import { AGE_GROUPS, CONFIRMED_METRICS } from '@/lib/checkup-rules';
 import { loadInstitutionsDataset } from '@/lib/institutions-data';
-import { SITE_NAME, SITE_URL } from '@/lib/site-config';
+import { SITE_NAME, SITE_URL, pageMetadata } from '@/lib/site-config';
 
-export const metadata: Metadata = {
+// GenRank API 결과를 하루 한 번 다시 받아 이 페이지를 다시 만든다(ISR).
+export const revalidate = 86400;
+
+export const metadata: Metadata = pageMetadata({
   title: `${SITE_NAME} | AI 답 231편이 빼먹은 2027년 내 국가건강검진 대상`,
+  absoluteTitle: true,
   description:
-    'AI 답 231편 중 2027년 내 검진 대상을 알려준 답은 0편. 출생연도와 성별로 2027년 0원·10%·대상 아님을 즉시 확인하고 병원 전화 한 줄 질문과 캘린더 일정을 저장하세요.',
-  alternates: {
-    canonical: '/',
-  },
-};
+    'AI 답 231편 중 2027년 내 검진 대상을 알려준 답은 0편. 출생연도와 성별로 2027년 0원·10%·대상 아님을 즉시 확인하고 가족 체크리스트·캘린더 일정·공단 전화로 이어가세요.',
+  path: '/',
+});
 
-export default function HomePage() {
+const GENRANK_HOME = 'https://www.genrank.com';
+
+export default async function HomePage() {
+  const live = await getGenrankLive();
   const answersData = loadAnswersDataset();
   const institutionsData = loadInstitutionsDataset();
 
@@ -40,18 +47,41 @@ export default function HomePage() {
       <header className="hero">
         <span className="eyebrow">2027년 국가건강검진 · 병원 예약 전화 전 확인</span>
         <h1>{CONFIRMED_METRICS.headlineQuote}</h1>
+        <div className="hero-versus" aria-label="AI 답과 내 검진 대상 안내 비교">
+          <div>
+            <span className="versus-num">{CONFIRMED_METRICS.uniqueAnswerCount}편</span>
+            <span className="versus-label">AI 답 (GenRank 11개 질문)</span>
+          </div>
+          <span className="versus-vs" aria-hidden="true">
+            vs
+          </span>
+          <div>
+            <span className="versus-num versus-zero">{CONFIRMED_METRICS.toldMy2027EligibilityCount}편</span>
+            <span className="versus-label">2027년 내 대상을 알려준 답</span>
+          </div>
+        </div>
+        <p className="field-hint">
+          측정 주 {CONFIRMED_METRICS.weekRangeLabel} · 최신 {live.latestWeek} ({live.statusLabel}) ·{' '}
+          <a href={GENRANK_HOME} target="_blank" rel="noopener noreferrer">
+            GenRank.com 원문 ↗
+          </a>
+        </p>
         <p className="lead">
-          출생연도와 성별, 체크 2개를 누르면 2027년에 ①돈 안 내는 것 ②10% 내는 것 ③대상이 아닌
-          것을 바로 가릅니다.
+          출생연도와 성별을 고르면 2027년에 ①돈 안 내는 것 ②10% 내는 것 ③대상이 아닌 것을 바로
+          가르고, 가족 목록에 저장해 두었다가 다음에 한 번에 불러옵니다.
         </p>
       </header>
-
-      <ContrastChart />
 
       <CheckupChecker
         paidItemCounts={answersData.paidItemCounts}
         totalAnswers={answersData.totalAnswers}
+        genrankUrl={GENRANK_HOME}
+        weekRangeLabel={CONFIRMED_METRICS.weekRangeLabel}
       />
+
+      <ContrastChart />
+
+      <LiveGenrankPanel data={live} />
 
       {/* GenRank 231 confirmed metrics */}
       <section className="panel section-gap" aria-labelledby="genrank-summary-heading">
@@ -67,24 +97,28 @@ export default function HomePage() {
           <div className="metric-box">
             <div className="metric-value">{CONFIRMED_METRICS.toldMy2027EligibilityCount}편</div>
             <div className="metric-label">2027년 내 검진 대상 안내 (231편 중)</div>
+            <MetricSource />
           </div>
           <div className="metric-box">
             <div className="metric-value">
               {CONFIRMED_METRICS.withoutNationalCheckupCount}편
             </div>
             <div className="metric-label">국가·공단·일반검진 말 없음 (단어 검사)</div>
+            <MetricSource />
           </div>
           <div className="metric-box">
             <div className="metric-value">
               {CONFIRMED_METRICS.birthYearParityMentionCount}편
             </div>
             <div className="metric-label">출생연도 짝·홀수 언급</div>
+            <MetricSource />
           </div>
           <div className="metric-box">
             <div className="metric-value">
               {CONFIRMED_METRICS.cancerCopayTenPercentCount}편
             </div>
             <div className="metric-label">암검진 본인부담 10% 언급</div>
+            <MetricSource />
           </div>
         </div>
 
@@ -127,10 +161,9 @@ export default function HomePage() {
                 href={q.genrankUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="field-hint"
-                style={{ display: 'block', marginTop: 6 }}
+                className="source-link"
               >
-                GenRank 원문 보기 ↗
+                GenRank 원문 보기 ↗ · 측정 주 {q.weeks[q.weeks.length - 1]}
               </a>
             </div>
           ))}
@@ -178,5 +211,13 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+function MetricSource() {
+  return (
+    <a href={GENRANK_HOME} target="_blank" rel="noopener noreferrer" className="source-link">
+      GenRank.com · {CONFIRMED_METRICS.weekRangeLabel}
+    </a>
   );
 }

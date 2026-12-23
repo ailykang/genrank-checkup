@@ -562,10 +562,15 @@ function escapeIcsText(value: string): string {
     .replace(/;/g, '\\;');
 }
 
+/** 국민건강보험공단 고객센터(검진 대상 조회). 기관 데이터에 전화번호가 없어 이 번호를 전화 버튼에 쓴다. */
+export const NHIS_CALL_CENTER = { name: '국민건강보험공단 고객센터', display: '1577-1000', tel: 'tel:1577-1000' } as const;
+
 export function buildIcsContent(
   input: CheckupInput,
   evaluation: CheckupEvaluation,
-  month = 3
+  month = 3,
+  /** 가족 일정이면 별명. 제목에 붙고, UID가 사람마다 달라 캘린더에서 서로 덮어쓰지 않는다. */
+  nickname = ''
 ): string {
   const safeMonth = Math.min(12, Math.max(1, Math.trunc(month)));
   const mm = String(safeMonth).padStart(2, '0');
@@ -583,10 +588,13 @@ export function buildIcsContent(
     extraList ? `일반검진 추가 항목(0원): ${extraList}` : '',
     `10% 본인부담 항목: ${copayList} (${COPAY_EXEMPTION_TEXT})`,
     `전화 질문: ${script}`,
+    `대상 조회: ${NHIS_CALL_CENTER.name} ${NHIS_CALL_CENTER.display}`,
     `안내: ${DISCLAIMER_TEXT}`,
   ].filter(Boolean);
 
-  const uid = `checkup-2027-${TARGET_YEAR}${mm}15@genrank-checkup.local`;
+  const who = `${input.birthYear}${input.sex === 'female' ? 'f' : 'm'}`;
+  const uid = `checkup-${TARGET_YEAR}${mm}15-${who}@genrank-checkup.local`;
+  const title = `${nickname ? `[${nickname}] ` : ''}검진 예약 잊지 않기: 2027년 국가건강검진 예약·공단 대상 조회`;
   const dtStamp = '20261223T000000Z';
 
   return [
@@ -600,7 +608,7 @@ export function buildIcsContent(
     `DTSTAMP:${dtStamp}`,
     `DTSTART;VALUE=DATE:${startDate}`,
     `DTEND;VALUE=DATE:${endDate}`,
-    `SUMMARY:${escapeIcsText('2027년 국가건강검진 예약·공단 대상 조회')}`,
+    `SUMMARY:${escapeIcsText(title)}`,
     `DESCRIPTION:${escapeIcsText(descriptionLines.join('\n'))}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',

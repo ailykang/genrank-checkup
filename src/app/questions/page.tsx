@@ -3,16 +3,13 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { loadAnswersDataset } from '@/lib/answers-data';
 import { CONFIRMED_METRICS } from '@/lib/checkup-rules';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '건강검진 AI 답 11개 질문 요약 (GenRank 231편)',
-  description:
-    'GenRank에서 수집한 건강검진 질문 11개, 고유 AI 답 231편(2026-09-27~2026-12-20)의 국가검진·홀짝·본인부담 언급 현황과 유료 항목을 단어 검사로 정리했습니다.',
-  alternates: {
-    canonical: '/questions',
-  },
-};
+  description: 'GenRank에서 수집한 건강검진 질문 11개, 고유 AI 답 231편(2026-09-27~2026-12-20)의 국가검진·홀짝·본인부담 언급 현황과 유료 항목을 단어 검사로 정리했습니다.',
+  path: '/questions',
+});
 
 export default function QuestionsIndexPage() {
   const dataset = loadAnswersDataset();
@@ -82,7 +79,8 @@ export default function QuestionsIndexPage() {
         <h2>질문별 요약 ({dataset.questions.length}개)</h2>
         <div className="link-grid">
           {dataset.questions.map((q) => (
-            <Link key={q.slug} href={`/questions/${q.slug}`} className="nav-card">
+            <div key={q.slug}>
+            <Link href={`/questions/${q.slug}`} className="nav-card">
               <span className="nav-card-title">{q.title}</span>
               <span className="nav-card-meta">
                 답 {q.totalAnswers}편 · 국가검진 언급 {q.withNationalCheckup}편 / 미언급{' '}
@@ -91,6 +89,10 @@ export default function QuestionsIndexPage() {
               </span>
               <span className="nav-card-meta">측정 주: {q.weeks.join(', ')}</span>
             </Link>
+            <a href={q.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
+              GenRank 원문 보기 ↗ · 측정 주 {q.weeks[q.weeks.length - 1]}
+            </a>
+            </div>
           ))}
         </div>
       </section>

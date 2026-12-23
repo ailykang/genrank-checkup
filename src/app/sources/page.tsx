@@ -7,16 +7,13 @@ import {
   DYSLIPIDEMIA_NOTE,
   OFFICIAL_SOURCES,
 } from '@/lib/checkup-rules';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '공식 출처와 2027년 적용 기준 고지',
-  description:
-    '2027년 국가건강검진·6대 암검진 판정 기준과 검진기관 목록, GenRank AI 답변 데이터의 공식 출처 및 고지 사항입니다.',
-  alternates: {
-    canonical: '/sources',
-  },
-};
+  description: '2027년 국가건강검진·6대 암검진 판정 기준과 검진기관 목록, GenRank AI 답변 데이터의 공식 출처 및 고지 사항입니다.',
+  path: '/sources',
+});
 
 export default function SourcesPage() {
   const jsonLd = {

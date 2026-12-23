@@ -2,9 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
+import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
+import { getGenrankLive } from '@/lib/genrank-api';
 import { findQuestionBySlug, loadAnswersDataset } from '@/lib/answers-data';
 import { DISCLAIMER_TEXT } from '@/lib/checkup-rules';
-import { SITE_NAME, absoluteUrl } from '@/lib/site-config';
+import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
+
+// 질문별 GenRank 최신 측정 주 답을 하루 한 번 다시 받는다(ISR).
+export const revalidate = 86400;
 
 interface QuestionPageProps {
   params: Promise<{ slug: string }>;
@@ -21,18 +26,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const question = findQuestionBySlug(slug);
   if (!question) {
-    return {
-      title: '질문을 찾을 수 없습니다',
-    };
+    return { title: '질문을 찾을 수 없습니다' };
   }
 
-  return {
+  return pageMetadata({
     title: `“${question.title}” AI 답 ${question.totalAnswers}편 분석`,
     description: `GenRank 질문 “${question.title}”에 대한 AI 답 ${question.totalAnswers}편 중 국가검진 언급 ${question.withNationalCheckup}편, 홀짝 ${question.withBirthYearParity}편, 본인부담 10% ${question.withCancerCopay10}편(단어 검사).`,
-    alternates: {
-      canonical: `/questions/${question.slug}`,
-    },
-  };
+    path: `/questions/${question.slug}`,
+  });
 }
 
 export default async function QuestionDetailPage({ params }: QuestionPageProps) {
@@ -45,6 +46,7 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
   }
 
   const otherQuestions = dataset.questions.filter((q) => q.slug !== question.slug);
+  const live = await getGenrankLive();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -126,11 +128,16 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
             <div className="metric-label">암검진 본인부담 10% 언급 (단어 검사)</div>
           </div>
         </div>
+        <a href={question.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
+          GenRank.com 원문 ↗ · 측정 주 {question.weeks[0]}~{question.weeks[question.weeks.length - 1]}
+        </a>
         <p className="field-hint">
           단어 검사는 텍스트에 해당 표현이 들어 있는지 코드로 센 값입니다. 문맥 해석이나 사실
           검증을 대신하지 않습니다.
         </p>
       </section>
+
+      <LiveGenrankPanel data={live} slug={question.slug} />
 
       <section className="paid-panel" aria-labelledby="question-paid-heading">
         <h2 id="question-paid-heading">
@@ -147,6 +154,9 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
                   </span>
                 </div>
                 <p className="paid-item-why">{item.whyPaid}</p>
+                <a href={question.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
+                  GenRank 원문 ↗
+                </a>
               </div>
             ))}
           </div>
@@ -180,6 +190,9 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
                 )}
               </div>
               <p className="excerpt-text">{item.excerpt}</p>
+              <a href={question.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
+                GenRank.com 원문 ↗ · 측정 주 {item.week}
+              </a>
             </article>
           ))}
         </div>
