@@ -327,7 +327,10 @@ function isTruthyGeneralFlag(value: string): boolean {
     normalized === '가능' ||
     normalized === '유' ||
     normalized === '있음' ||
-    normalized.includes('일반')
+    normalized.includes('일반') ||
+    // data.go.kr 원본은 지정된 검진을 '내원' / '출장' / '내원+출장'으로 적는다
+    normalized.includes('내원') ||
+    normalized.includes('출장')
   ) {
     return true;
   }

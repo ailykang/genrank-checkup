@@ -47,3 +47,12 @@ describe('검진기관 CSV 파서 및 17개 시도 집계', () => {
     }
   });
 });
+
+it('원본 CSV의 내원·출장 값을 일반검진 기관으로 센다', () => {
+  const data = loadInstitutionsDataset();
+  assert.equal(data.totalInstitutions, 25589);
+  assert.equal(data.totalGeneralInstitutions, 6874);
+  for (const region of data.regions) {
+    assert.ok(region.generalCount > 0, `${region.slug} 일반검진 0곳`);
+  }
+});
