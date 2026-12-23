@@ -613,7 +613,8 @@ h3 {
 .inline-note {
   margin: 12px 0 0;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  /* 왼쪽 세로 바가 C자로 말리지 않게 왼쪽 모서리는 평평하게 둔다 */
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: rgba(255, 255, 255, 0.88);
   border-left: 4px solid currentColor;
   font-size: 0.88rem;

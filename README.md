@@ -13,14 +13,13 @@ GenRank 공모전 개발 트랙 출품작(마감 2027-01-11). 건강검진을 �
 
 ## 390px 모바일 화면
 
-실서버 캡처 4장으로 교체할 자리입니다. 아직 파일이 없어서 이미지는 연결하지 않았습니다.
+실서버(`https://genrank-checkup.vercel.app`, 커밋 `65f8875`)를 390×844 화면으로 찍은 캡처입니다.
 
-| 화면 | 파일(예정) |
+| 홈 첫 화면(대비 차트) | 나와 가족 비교 |
 |---|---|
-| 홈 첫 화면(대비 차트) | `docs/screenshots/mobile-390-home.png` |
-| 판정 결과 | `docs/screenshots/mobile-390-result.png` |
-| 나와 가족 비교 | `docs/screenshots/mobile-390-compare.png` |
-| 질문 상세 | `docs/screenshots/mobile-390-question.png` |
+| ![홈 첫 화면과 AI 답 231편 대비 차트](docs/screenshots/mobile-390-home.png) | ![나와 가족 2027년 검진 비교](docs/screenshots/mobile-390-compare.png) |
+| **질문 상세** | **시도별 검진기관** |
+| ![질문별 AI 답 분석 상세](docs/screenshots/mobile-390-question.png) | ![시도별 검진기관 목록](docs/screenshots/mobile-390-region.png) |
 
 ## 1. 해결하려는 문제
 
