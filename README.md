@@ -41,13 +41,13 @@ CSS는 Tailwind 없이 `src/app/globals.css` 하나이며 **390px 기본(모바�
 | 첫 화면 대비 `.hero-versus` | `231편 vs 0편` 3칸 그리드(2rem) | 2.6rem |
 | 집계 카드 `.metric-grid` | 2열 | `@media (min-width: 680px)` 4열 |
 
-아래는 이전 배포(커밋 `65f8875`)를 390×844 화면으로 찍은 캡처입니다. 이번 변경(가족 체크리스트·빠른 실행·실시간 패널)은 아직 캡처에 반영되지 않았습니다.
+아래는 실서버(`https://genrank-checkup.vercel.app`, 커밋 `cf48196`)를 390×844(@2x)로 다시 찍은 캡처입니다. 4장 모두 가로 넘침이 없습니다(`scrollWidth` 390 = `clientWidth` 390, 촬영자 측정).
 
-| 홈 첫 화면(대비 차트) | 나와 가족 비교 |
+| 홈 첫 화면 (231편 대 0편 · 실시간 조회) | 판정 결과 · 가족 체크리스트 |
 |---|---|
-| ![홈 첫 화면과 AI 답 231편 대비 차트](docs/screenshots/mobile-390-home.png) | ![나와 가족 2027년 검진 비교](docs/screenshots/mobile-390-compare.png) |
-| **질문 상세** | **시도별 검진기관** |
-| ![질문별 AI 답 분석 상세](docs/screenshots/mobile-390-question.png) | ![시도별 검진기관 목록](docs/screenshots/mobile-390-region.png) |
+| ![홈 첫 화면: AI 답 231편 중 0편 대비와 GenRank 실시간 조회 표시](docs/screenshots/mobile-390-home.png) | ![1987년생 판정 결과와 우리 가족 2027년 검진 체크리스트](docs/screenshots/mobile-390-result.png) |
+| **나와 가족 비교** | **시도별 검진기관 (인천)** |
+| ![나와 가족의 2027년 0원·10% 비교와 비교 링크 복사](docs/screenshots/mobile-390-compare.png) | ![인천광역시 국가건강검진 지정기관 요약](docs/screenshots/mobile-390-region.png) |
 
 ## 1. 해결하려는 문제
 
