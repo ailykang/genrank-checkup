@@ -122,5 +122,5 @@ GenRank에 수집된 건강검진 질문 11개·고유 AI 답 231편(`2026-09-27
 
 ## 9. 공유 카드와 정기 점검
 
-- **공유 카드**: 루트 `opengraph-image.tsx`·`twitter-image.tsx`와 질문·시도·연령 상세 3종의 `opengraph-image.tsx`가 빌드·요청 때 1200×630 이미지를 만듭니다. 별도 PNG 파일은 두지 않습니다.
+- **공유 카드**: 루트 `opengraph-image.tsx`·`twitter-image.tsx`와 질문·시도·연령 상세 3종의 `opengraph-image.tsx`가 빌드 때 1200×630 이미지를 미리 만듭니다(상세 42장은 `generateStaticParams`로 정적 생성 — 요청 때 만들면 서버리스 함수에 글꼴 파일이 없어 운영에서 500이 났습니다). 별도 PNG 파일은 두지 않습니다.
 - **주간 갱신**: `.github/workflows/weekly-genrank-sync.yml`이 매주 월요일 09:00(KST)에 GenRank API를 호출해 `data/questions.raw.json`을 갱신·검증하고 typecheck·test·build 후 바뀐 것이 있으면 커밋합니다. 저장소 Secrets에 `GENRANK_API_KEY`가 필요합니다.

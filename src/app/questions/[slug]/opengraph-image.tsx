@@ -1,9 +1,14 @@
-import { findQuestionBySlug } from '@/lib/answers-data';
+import { findQuestionBySlug, loadAnswersDataset } from '@/lib/answers-data';
 import { renderOgCard } from '@/lib/og-card';
 
 export const alt = 'GenRank 질문별 AI 답 분석';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+
+// 빌드 때 미리 만든다. 요청 때 만들면 서버리스 함수에 글꼴 파일(node_modules/pretendard)이 없어 500이 난다(운영에서 확인).
+export function generateStaticParams() {
+  return loadAnswersDataset().questions.map((q) => ({ slug: q.slug }));
+}
 
 export default async function OpengraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
