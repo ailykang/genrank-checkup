@@ -8,10 +8,10 @@ GenRank 공모전 개발 트랙 출품작(마감 2027-01-11). 건강검진을 �
 
 | 어디서 | 무엇을 | 갱신 |
 |---|---|---|
-| `src/lib/genrank-api.ts` `fetchGenrankLive()` | `GET https://www.genrank.com/api/v2/questions/results?slugs=<질문 11개>&language=ko` (헤더 `Authorization: Bearer $GENRANK_API_KEY`) | Next 데이터 캐시 `revalidate: 86400` |
-| `/` (`src/app/page.tsx`) | 위 호출 결과로 최신 측정 주·다음 재측정일·이번 주 답 집계 렌더링 | ISR `export const revalidate = 86400` |
-| `/questions/[slug]` (`src/app/questions/[slug]/page.tsx`) | 그 질문의 최신 측정 주 모델별 답 렌더링 | ISR `export const revalidate = 86400` |
-| `/api/genrank-live` (`src/app/api/genrank-live/route.ts`) | 같은 결과를 JSON으로 제공(키는 담지 않음) | ISR 86400 |
+| `src/lib/genrank-api.ts` `fetchGenrankLive()` | `GET https://www.genrank.com/api/v2/questions/results?slugs=<질문 11개>&language=ko` (헤더 `Authorization: Bearer $GENRANK_API_KEY`) | Next 데이터 캐시 `revalidate: 3600`(1시간, 하루 최대 24회) |
+| `/` (`src/app/page.tsx`) | 위 호출 결과로 최신 측정 주·다음 재측정일·이번 주 답 집계 렌더링. 배지 `LIVE · GenRank API` / `FALLBACK` | ISR `export const revalidate = 3600` |
+| `/questions/[slug]` (`src/app/questions/[slug]/page.tsx`) | 그 질문의 최신 측정 주 모델별 답 렌더링 | ISR `export const revalidate = 3600` |
+| `/api/genrank-live` (`src/app/api/genrank-live/route.ts`) | 같은 결과를 JSON으로 제공(키는 담지 않음). `source`(`live`/`fallback`)·`latency_ms`와 응답 헤더 `X-GenRank-Source`·`X-GenRank-Latency-Ms`로 출처를 밝힘 | ISR 3600 |
 | `scripts/sync-genrank.ts` + `.github/workflows/weekly-genrank-sync.yml` | 매주 월요일 09:00(KST) 같은 API를 불러 저장본 `data/questions.raw.json` 갱신 → typecheck·test·build → 바뀌면 커밋(→ Vercel 자동 배포) | 주 1회 |
 
 - 키 한도(분당 10회·하루 100회)를 아끼려고 질문 11개를 **한 번의 호출**로 받고, 페이지·API Route가 같은 URL 캐시를 함께 씁니다.
@@ -112,7 +112,7 @@ npm run build      # 약 52쪽 정적 생성
 
 ## 7. GenRank 데이터 사용 방식
 
-- 서버 렌더링(ISR)과 `/api/genrank-live`가 실행 중에 GenRank API를 호출합니다(맨 위 표). 실패하면 `data/questions.raw.json` 저장본으로 폴백합니다.
+- 서버 렌더링(ISR)과 `/api/genrank-live`가 실행 중에 GenRank API를 호출합니다(맨 위 표, 1시간마다 갱신). 키 없음·시간 초과·오류·빈 결과일 때만 `data/questions.raw.json` 저장본으로 폴백하고, 응답의 `source`와 화면 배지(`LIVE · GenRank API` / `FALLBACK`)로 출처를 숨기지 않습니다.
 - 헤드라인 집계는 13주치 고정 자료 `data/answers.json`(답 본문·질문 slug·측정 주)에서 계산합니다.
 - 화면의 원문 링크는 질문 slug로 만듭니다: `https://www.genrank.com/ko-kr/q/{slug}` (`src/lib/answers-data.ts`).
 - 홈·질문 11쪽·푸터에 GenRank 링크가 서버 렌더링 HTML 그대로 들어 있습니다.

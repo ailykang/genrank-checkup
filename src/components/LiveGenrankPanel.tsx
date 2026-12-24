@@ -77,7 +77,8 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
       )}
 
       <p className="field-hint">
-        호출: <code>{data.endpoint}</code> · 하루 한 번 갱신 ·{' '}
+        호출: <code>{data.endpoint}</code> · 1시간마다 갱신 · 출처 <strong>{data.source}</strong>
+        {data.source === 'live' && <> · 응답 {data.latencyMs}ms</>} ·{' '}
         <a href="/api/genrank-live">JSON 보기</a> ·{' '}
         <a href={question?.genrankUrl ?? 'https://www.genrank.com'} target="_blank" rel="noopener noreferrer">
           GenRank.com ↗

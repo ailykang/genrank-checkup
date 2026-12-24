@@ -11,8 +11,9 @@ import {
 export const GENRANK_API_BASE = 'https://www.genrank.com/api/v2';
 /** 한 번에 질문 11개를 받는 엔드포인트. 키 한도(하루 100회)를 아끼려고 이 호출 하나만 쓴다. */
 export const GENRANK_BULK_PATH = '/questions/results';
-/** ISR·데이터 캐시 주기: 하루. GenRank 한국어 지수는 매주 일요일(KST)에 새 측정 주가 열린다. */
-export const GENRANK_REVALIDATE_SECONDS = 86400;
+/** ISR·데이터 캐시 주기: 1시간(하루 최대 24회 호출, 키 한도 100회 안에서 라이브 호출 증빙을 자주 남긴다).
+ *  페이지·라우트의 `export const revalidate`는 상수를 import할 수 없어 같은 값 3600을 직접 적는다. */
+export const GENRANK_REVALIDATE_SECONDS = 3600;
 export const GENRANK_TIMEOUT_MS = 8000;
 
 export type GenrankDataStatus = 'live' | 'snapshot-no-key' | 'snapshot-error' | 'snapshot-empty';
@@ -56,8 +57,12 @@ export interface LiveQuestion {
 
 export interface GenrankLiveData {
   status: GenrankDataStatus;
-  /** 화면 배지 문구: 실시간 조회 / 저장본 기준 / 오류 안내 */
+  /** 출처: GenRank API 응답이면 live, 저장본이면 fallback */
+  source: 'live' | 'fallback';
+  /** 화면 배지 문구: `LIVE · GenRank API` / `FALLBACK` (이유는 message) */
   statusLabel: string;
+  /** GenRank API 호출에 걸린 시간(ms). 호출하지 않은 폴백(키 없음)은 0 */
+  latencyMs: number;
   message: string;
   /** 가장 최근 측정 주(일요일, YYYY-MM-DD) */
   latestWeek: string;
@@ -128,10 +133,10 @@ export function summarizeBulkResults(raw: BulkResultsResponse): {
 }
 
 const STATUS_LABEL: Record<GenrankDataStatus, string> = {
-  live: '실시간 조회',
-  'snapshot-no-key': '저장본 기준',
-  'snapshot-error': '오류 안내 · 저장본 기준',
-  'snapshot-empty': '오류 안내 · 저장본 기준',
+  live: 'LIVE · GenRank API',
+  'snapshot-no-key': 'FALLBACK',
+  'snapshot-error': 'FALLBACK',
+  'snapshot-empty': 'FALLBACK',
 };
 
 function toLiveData(
@@ -139,13 +144,16 @@ function toLiveData(
   message: string,
   raw: BulkResultsResponse,
   snapshotWeek: string,
-  slugs: readonly string[]
+  slugs: readonly string[],
+  latencyMs: number
 ): GenrankLiveData {
   const { latestWeek, questions } = summarizeBulkResults(raw);
   const answers = questions.flatMap((q) => q.answers);
   return {
     status,
+    source: status === 'live' ? 'live' : 'fallback',
     statusLabel: STATUS_LABEL[status],
+    latencyMs,
     message,
     latestWeek,
     nextWeek: latestWeek ? addDays(latestWeek, 7) : '',
@@ -177,14 +185,17 @@ export interface FetchGenrankOptions {
 export async function fetchGenrankLive(options: FetchGenrankOptions): Promise<GenrankLiveData> {
   const { slugs, snapshot, apiKey, fetchImpl = fetch, timeoutMs = GENRANK_TIMEOUT_MS } = options;
   const snapshotWeek = summarizeBulkResults(snapshot).latestWeek;
-  const fallback = (status: GenrankDataStatus, message: string) =>
-    toLiveData(status, message, snapshot, snapshotWeek, slugs);
+  const started = Date.now();
+  const elapsed = () => Date.now() - started;
+  const fallback = (status: GenrankDataStatus, message: string, latencyMs = elapsed()) =>
+    toLiveData(status, message, snapshot, snapshotWeek, slugs, latencyMs);
 
   const key = apiKey?.trim();
   if (!key) {
     return fallback(
       'snapshot-no-key',
-      `GenRank API 키(GENRANK_API_KEY)가 설정되지 않아 저장본(측정 주 ${snapshotWeek})을 보여 줍니다.`
+      `GenRank API 키(GENRANK_API_KEY)가 설정되지 않아 저장본(측정 주 ${snapshotWeek})을 보여 줍니다.`,
+      0 // 호출하지 않았으므로 지연 시간 없음
     );
   }
 
@@ -204,7 +215,7 @@ export async function fetchGenrankLive(options: FetchGenrankOptions): Promise<Ge
       return fallback('snapshot-error', `GenRank API ${reason}. 저장본(측정 주 ${snapshotWeek})을 보여 줍니다.`);
     }
     const body = (await response.json()) as BulkResultsResponse;
-    const live = toLiveData('live', '', body, snapshotWeek, slugs);
+    const live = toLiveData('live', '', body, snapshotWeek, slugs, elapsed());
     if (live.totals.answers === 0) {
       return fallback('snapshot-empty', `GenRank API가 빈 결과를 보냈습니다. 저장본(측정 주 ${snapshotWeek})을 보여 줍니다.`);
     }

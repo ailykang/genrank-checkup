@@ -53,7 +53,9 @@ describe('GenRank API 런타임 호출과 저장본 폴백', () => {
     });
     assert.equal(called, false);
     assert.equal(data.status, 'snapshot-no-key');
-    assert.equal(data.statusLabel, '저장본 기준');
+    assert.equal(data.statusLabel, 'FALLBACK');
+    assert.equal(data.source, 'fallback');
+    assert.equal(data.latencyMs, 0, '호출하지 않았으므로 지연 시간은 0');
     assert.equal(data.latestWeek, '2026-12-20');
     assert.equal(data.nextWeek, '2026-12-27');
     assert.ok(data.totals.answers > 0);
@@ -75,7 +77,9 @@ describe('GenRank API 런타임 호출과 저장본 폴백', () => {
     assert.equal(seenUrl, buildBulkUrl(slugs));
     assert.equal(seenAuth, `Bearer ${KEY}`);
     assert.equal(data.status, 'live');
-    assert.equal(data.statusLabel, '실시간 조회');
+    assert.equal(data.statusLabel, 'LIVE · GenRank API');
+    assert.equal(data.source, 'live');
+    assert.ok(Number.isInteger(data.latencyMs) && data.latencyMs >= 0, '호출 지연 시간(ms)이 기록된다');
     assert.equal(data.latestWeek, '2026-12-27');
     assert.equal(data.snapshotWeek, '2026-12-20');
     assert.equal(data.totals.answers, 1, 'failed 답은 버린다');
@@ -111,7 +115,8 @@ describe('GenRank API 런타임 호출과 저장본 폴백', () => {
       const data = await fetchGenrankLive({ slugs, snapshot, apiKey: KEY, fetchImpl, timeoutMs: 50 });
       assert.equal(data.status, status, name);
       assert.match(data.message, message, name);
-      assert.match(data.statusLabel, /오류 안내/, name);
+      assert.equal(data.statusLabel, 'FALLBACK', name);
+      assert.equal(data.source, 'fallback', name);
       assert.equal(data.latestWeek, '2026-12-20', `${name}: 저장본 주를 보여 준다`);
       assert.ok(data.totals.answers > 0, `${name}: 저장본 답을 보여 준다`);
     }

@@ -9,7 +9,7 @@ import { DISCLAIMER_TEXT } from '@/lib/checkup-rules';
 import { SITE_NAME, absoluteUrl, pageMetadata } from '@/lib/site-config';
 
 // 질문별 GenRank 최신 측정 주 답을 하루 한 번 다시 받는다(ISR).
-export const revalidate = 86400;
+export const revalidate = 3600; // GENRANK_REVALIDATE_SECONDS와 같은 값(세그먼트 설정은 상수 import 불가)
 
 interface QuestionPageProps {
   params: Promise<{ slug: string }>;

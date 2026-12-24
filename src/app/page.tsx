@@ -11,7 +11,7 @@ import { loadInstitutionsDataset } from '@/lib/institutions-data';
 import { SITE_NAME, SITE_URL, pageMetadata } from '@/lib/site-config';
 
 // GenRank API 결과를 하루 한 번 다시 받아 이 페이지를 다시 만든다(ISR).
-export const revalidate = 86400;
+export const revalidate = 3600; // GENRANK_REVALIDATE_SECONDS와 같은 값(세그먼트 설정은 상수 import 불가)
 
 export const metadata: Metadata = pageMetadata({
   title: `${SITE_NAME} | AI 답 231편이 빼먹은 2027년 내 국가건강검진 대상`,
