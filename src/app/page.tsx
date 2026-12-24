@@ -5,7 +5,8 @@ import { ContrastChart } from '@/components/ContrastChart';
 import { JsonLd } from '@/components/JsonLd';
 import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
 import { getGenrankLive } from '@/lib/genrank-api';
-import { loadAnswersDataset } from '@/lib/answers-data';
+import type { EvidenceBundle } from '@/components/ItemEvidence';
+import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
 import { AGE_GROUPS, CONFIRMED_METRICS } from '@/lib/checkup-rules';
 import { loadInstitutionsDataset } from '@/lib/institutions-data';
 import { SITE_NAME, SITE_URL, pageMetadata } from '@/lib/site-config';
@@ -28,6 +29,33 @@ export default async function HomePage() {
   const answersData = loadAnswersDataset();
   const institutionsData = loadInstitutionsDataset();
 
+  // 수치 옆 출처 링크는 홈이 아니라 그 수치가 가장 많이 나온 질문의 GenRank 원문이다.
+  const topBy = (pick: (q: QuestionSummary) => number) =>
+    answersData.questions.reduce((best, q) => (pick(q) > pick(best) ? q : best), answersData.questions[0]);
+  const firstQuestionUrl =
+    answersData.questions.find((q) => q.slug === 'health-checkup-best-general')?.genrankUrl ??
+    answersData.questions[0].genrankUrl;
+  const paidItemLinks = Object.fromEntries(
+    answersData.paidItemCounts.map((p) => [
+      p.key,
+      topBy((q) => q.paidItems.find((i) => i.key === p.key)?.count ?? 0).genrankUrl,
+    ])
+  );
+  const metricSource = {
+    told: { url: firstQuestionUrl, title: '대표 질문' },
+    noNational: topBy((q) => q.withoutNationalCheckup),
+    parity: topBy((q) => q.withBirthYearParity),
+    copay: topBy((q) => q.withCancerCopay10),
+  };
+  // 판정 카드 안에서 쓰는 질문별 GenRank 실측(API 응답 또는 저장본)
+  const evidence: EvidenceBundle = {
+    source: live.source,
+    statusLabel: live.statusLabel,
+    questions: Object.fromEntries(
+      live.questions.map((q) => [q.slug, { title: q.title, url: q.genrankUrl, weekStart: q.weekStart, stats: q.itemStats }])
+    ),
+  };
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -36,6 +64,7 @@ export default async function HomePage() {
     inLanguage: 'ko-KR',
     applicationCategory: 'HealthApplication',
     operatingSystem: 'All',
+    isBasedOn: GENRANK_HOME, // 데이터 출처: GenRank.com (질문별 원문 링크는 각 페이지에 있다)
     description:
       '2027년 국가건강검진과 6대 암검진 대상 여부를 출생연도·성별·비사무직·고위험군 기준으로 0원·10%·대상 아님으로 갈라 보여주는 정적 웹 도구',
   };
@@ -44,42 +73,47 @@ export default async function HomePage() {
     <>
       <JsonLd data={jsonLd} />
 
-      <header className="hero">
-        <span className="eyebrow">2027년 국가건강검진 · 병원 예약 전화 전 확인</span>
-        <h1>{CONFIRMED_METRICS.headlineQuote}</h1>
-        <div className="hero-versus" aria-label="AI 답과 내 검진 대상 안내 비교">
-          <div>
-            <span className="versus-num">{CONFIRMED_METRICS.uniqueAnswerCount}편</span>
-            <span className="versus-label">AI 답 (GenRank 11개 질문)</span>
-          </div>
-          <span className="versus-vs" aria-hidden="true">
-            vs
-          </span>
-          <div>
-            <span className="versus-num versus-zero">{CONFIRMED_METRICS.toldMy2027EligibilityCount}편</span>
-            <span className="versus-label">2027년 내 대상을 알려준 답</span>
-          </div>
-        </div>
-        <p className="field-hint">
-          측정 주 {CONFIRMED_METRICS.weekRangeLabel} · 최신 {live.latestWeek} ({live.statusLabel}) ·{' '}
-          <a href={GENRANK_HOME} target="_blank" rel="noopener noreferrer">
-            GenRank.com 원문 ↗
-          </a>
-        </p>
+      <header className="hero hero-compact">
+        <span className="eyebrow">내일 아침 검진 예약 전화 걸기 직전</span>
+        <h1>전화하기 전에, 내 2027년 국가검진부터 10초</h1>
         <p className="lead">
-          출생연도와 성별을 고르면 2027년에 ①돈 안 내는 것 ②10% 내는 것 ③대상이 아닌 것을 바로
-          가르고, 가족 목록에 저장해 두었다가 다음에 한 번에 불러옵니다.
+          출생연도와 성별만 고르면 아래 카드마다 <strong>고시 기준 판정</strong>과{' '}
+          <strong>GenRank가 지금 측정한 AI 답</strong>이 나란히 나옵니다.{' '}
+          <span className="hero-status">
+            {live.statusLabel} · 측정 주 {live.latestWeek}
+          </span>
         </p>
       </header>
 
       <CheckupChecker
         paidItemCounts={answersData.paidItemCounts}
         totalAnswers={answersData.totalAnswers}
-        genrankUrl={GENRANK_HOME}
+        genrankUrl={firstQuestionUrl}
         weekRangeLabel={CONFIRMED_METRICS.weekRangeLabel}
+        paidItemLinks={paidItemLinks}
+        evidence={evidence}
+        afterResults={
+          <>
+            <section className="panel section-gap hero-versus-panel" aria-labelledby="versus-heading">
+              <h2 id="versus-heading">{CONFIRMED_METRICS.headlineQuote}</h2>
+              <div className="hero-versus" aria-label="AI 답과 내 검진 대상 안내 비교">
+                <div>
+                  <span className="versus-num">{CONFIRMED_METRICS.uniqueAnswerCount}편</span>
+                  <span className="versus-label">AI 답 (GenRank 11개 질문)</span>
+                </div>
+                <span className="versus-vs" aria-hidden="true">
+                  vs
+                </span>
+                <div>
+                  <span className="versus-num versus-zero">{CONFIRMED_METRICS.toldMy2027EligibilityCount}편</span>
+                  <span className="versus-label">2027년 내 대상을 알려준 답</span>
+                </div>
+              </div>
+            </section>
+            <ContrastChart />
+          </>
+        }
       />
-
-      <ContrastChart />
 
       <LiveGenrankPanel data={live} />
 
@@ -97,37 +131,33 @@ export default async function HomePage() {
           <div className="metric-box">
             <div className="metric-value">{CONFIRMED_METRICS.toldMy2027EligibilityCount}편</div>
             <div className="metric-label">2027년 내 검진 대상 안내 (231편 중)</div>
-            <MetricSource />
+            <MetricSource source={metricSource.told} />
           </div>
           <div className="metric-box">
             <div className="metric-value">
               {CONFIRMED_METRICS.withoutNationalCheckupCount}편
             </div>
             <div className="metric-label">국가·공단·일반검진 말 없음 (단어 검사)</div>
-            <MetricSource />
+            <MetricSource source={metricSource.noNational} />
           </div>
           <div className="metric-box">
             <div className="metric-value">
               {CONFIRMED_METRICS.birthYearParityMentionCount}편
             </div>
             <div className="metric-label">출생연도 짝·홀수 언급</div>
-            <MetricSource />
+            <MetricSource source={metricSource.parity} />
           </div>
           <div className="metric-box">
             <div className="metric-value">
               {CONFIRMED_METRICS.cancerCopayTenPercentCount}편
             </div>
             <div className="metric-label">암검진 본인부담 10% 언급</div>
-            <MetricSource />
+            <MetricSource source={metricSource.copay} />
           </div>
         </div>
 
         <p className="field-hint">
-          AI 답 원문과 측정 주는{' '}
-          <a href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">
-            GenRank.com
-          </a>
-          에서 확인할 수 있습니다.
+          AI 답 원문과 측정 주는 질문마다 GenRank.com 원문 링크(아래 질문 11개)에서 확인할 수 있습니다.
         </p>
 
         <div className="action-row">
@@ -214,10 +244,15 @@ export default async function HomePage() {
   );
 }
 
-function MetricSource() {
+function MetricSource({ source }: { source: { genrankUrl?: string; url?: string; title: string } }) {
   return (
-    <a href={GENRANK_HOME} target="_blank" rel="noopener noreferrer" className="source-link">
-      GenRank.com · {CONFIRMED_METRICS.weekRangeLabel}
+    <a
+      href={source.genrankUrl ?? source.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="source-link"
+    >
+      GenRank 원문: {source.title} ↗ · {CONFIRMED_METRICS.weekRangeLabel}
     </a>
   );
 }

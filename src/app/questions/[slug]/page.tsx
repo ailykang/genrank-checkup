@@ -33,6 +33,7 @@ export async function generateMetadata({
     title: `“${question.title}” AI 답 ${question.totalAnswers}편 분석`,
     description: `GenRank 질문 “${question.title}”에 대한 AI 답 ${question.totalAnswers}편 중 국가검진 언급 ${question.withNationalCheckup}편, 홀짝 ${question.withBirthYearParity}편, 본인부담 10% ${question.withCancerCopay10}편(단어 검사).`,
     path: `/questions/${question.slug}`,
+    ownImage: true,
   });
 }
 

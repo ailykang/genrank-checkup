@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FamilyChecklist } from '@/components/FamilyChecklist';
 import type { FamilyMember } from '@/lib/family-store';
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/lib/checkup-rules';
 import { buildShareQuery, parseShareQuery } from '@/lib/compare';
 import type { PaidItemCount } from '@/lib/answers-data';
+import { ItemEvidence, type EvidenceBundle } from '@/components/ItemEvidence';
 
 const nameList = (items: { name: string }[]) =>
   items.map((item) => item.name).join(', ') || '없음';
@@ -21,9 +22,15 @@ const nameList = (items: { name: string }[]) =>
 interface CheckupCheckerProps {
   paidItemCounts: PaidItemCount[];
   totalAnswers: number;
-  /** 단어 검사 개수 옆에 붙일 GenRank 원문 링크와 측정 주 */
+  /** 홈이 아니라 가장 관련 깊은 질문의 원문 주소(유료 항목에 개수를 센 질문이 없으면 이 주소) */
   genrankUrl: string;
   weekRangeLabel: string;
+  /** 유료 항목 key → 그 항목 답이 가장 많은 질문의 원문 주소 */
+  paidItemLinks: Record<string, string>;
+  /** 판정 카드 안에서 대조할 GenRank 실측(질문별 항목 통계) */
+  evidence: EvidenceBundle;
+  /** 판정 결과 바로 아래에 끼워 넣을 서버 렌더링 조각(막대 차트) */
+  afterResults?: ReactNode;
 }
 
 const YEAR_PRESETS = [
@@ -54,13 +61,17 @@ export function CheckupChecker({
   totalAnswers,
   genrankUrl,
   weekRangeLabel,
+  paidItemLinks,
+  evidence,
+  afterResults,
 }: CheckupCheckerProps) {
   const [birthYear, setBirthYear] = useState<number>(1977);
   const [birthYearText, setBirthYearText] = useState<string>('1977');
   const [sex, setSex] = useState<Sex>('female');
   const [isNonOfficeWorker, setIsNonOfficeWorker] = useState<boolean>(false);
   const [isHighRiskLiverOrLung, setIsHighRiskLiverOrLung] = useState<boolean>(false);
-  const [revealed, setRevealed] = useState(false);
+  // 열자마자 기본 입력(1977년생 여성)의 결과와 GenRank 대조가 보이게 한다. 입력을 바꾸면 즉시 다시 계산된다.
+  const [revealed, setRevealed] = useState(true);
   const [icsMonth, setIcsMonth] = useState<number>(3);
   const [copyMessage, setCopyMessage] = useState<string>('');
   const [icsMessage, setIcsMessage] = useState<string>('');
@@ -482,21 +493,6 @@ export function CheckupChecker({
         </span>
       </div>
 
-      {/* 결과 바로 아래: 일정 저장 · 공단 전화 */}
-      <div className="quick-actions" aria-label="결과 바로 실행">
-        <button type="button" className="btn-primary" onClick={handleDownloadIcs}>
-          검진 예약 잊지 않기 (.ics · {icsMonth}월 15일)
-        </button>
-        <a href={NHIS_CALL_CENTER.tel} className="btn-secondary">
-          공단에 대상 조회 전화 {NHIS_CALL_CENTER.display}
-        </a>
-        {icsMessage && (
-          <span className="copy-feedback" role="status" aria-live="polite">
-            {icsMessage}
-          </span>
-        )}
-      </div>
-
       {compareOn && (
         <section
           className="panel"
@@ -572,6 +568,7 @@ export function CheckupChecker({
                   </div>
                   <p className="item-detail">{item.detail}</p>
                   <p className="item-reason">{item.reason}</p>
+                  <ItemEvidence itemId={item.id} itemName={item.name} bucket="free" age={evaluation.age} bundle={evidence} />
                 </li>
               ))}
             </ul>
@@ -637,6 +634,7 @@ export function CheckupChecker({
                   </div>
                   <p className="item-detail">{item.detail}</p>
                   <p className="item-reason">{item.reason}</p>
+                  <ItemEvidence itemId={item.id} itemName={item.name} bucket="copay10" age={evaluation.age} bundle={evidence} />
                 </li>
               ))}
             </ul>
@@ -682,6 +680,23 @@ export function CheckupChecker({
         </article>
       </div>
 
+      {/* 입력 → 판정×GenRank 대조(위) → 막대 차트 → 일정·공단 전화 순서 */}
+      {afterResults}
+
+      <div className="quick-actions" aria-label="결과 바로 실행">
+        <button type="button" className="btn-primary" onClick={handleDownloadIcs}>
+          검진 예약 잊지 않기 (.ics · {icsMonth}월 15일)
+        </button>
+        <a href={NHIS_CALL_CENTER.tel} className="btn-secondary">
+          공단에 대상 조회 전화 {NHIS_CALL_CENTER.display}
+        </a>
+        {icsMessage && (
+          <span className="copy-feedback" role="status" aria-live="polite">
+            {icsMessage}
+          </span>
+        )}
+      </div>
+
       {/* Paid items recommended by AI answers */}
       <section className="paid-panel" aria-labelledby="paid-items-heading">
         <h2 id="paid-items-heading">
@@ -692,7 +707,7 @@ export function CheckupChecker({
           없어 추가 비용이 생길 수 있는 항목입니다. (개수는{' '}
           <code>data/answers.json</code> 단어 검사 기준 · 측정 주 {weekRangeLabel} ·{' '}
           <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
-            GenRank.com 원문 ↗
+            GenRank.com 질문 원문 ↗
           </a>
           )
         </p>
@@ -712,7 +727,7 @@ export function CheckupChecker({
                   </span>
                   <span className="paid-item-count">
                     {item.count}/{totalAnswers}편 (단어 검사) ·{' '}
-                    <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
+                    <a href={paidItemLinks[item.key] ?? genrankUrl} target="_blank" rel="noopener noreferrer">
                       GenRank ↗
                     </a>
                   </span>

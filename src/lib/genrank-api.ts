@@ -6,6 +6,7 @@ import {
   hasNationalCheckupMention,
   makeCleanExcerpt,
 } from './answers-data';
+import { buildItemStats, type EvidenceItemId, type ItemStat } from './item-evidence';
 
 /** GenRank.com 공식 API v2 (https://www.genrank.com/api/v2/docs.md) */
 export const GENRANK_API_BASE = 'https://www.genrank.com/api/v2';
@@ -53,6 +54,8 @@ export interface LiveQuestion {
   withNationalCheckup: number;
   withBirthYearParity: number;
   withCancerCopay10: number;
+  /** 고시 판정 항목별로 센 이 질문의 답 통계(item-evidence.ts). 판정 카드와 같은 화면에서 대조한다. */
+  itemStats: Record<EvidenceItemId, ItemStat>;
 }
 
 export interface GenrankLiveData {
@@ -126,6 +129,7 @@ export function summarizeBulkResults(raw: BulkResultsResponse): {
       withNationalCheckup: texts.filter(hasNationalCheckupMention).length,
       withBirthYearParity: texts.filter(hasBirthYearParityMention).length,
       withCancerCopay10: texts.filter(hasCancerCopayTenPercentMention).length,
+      itemStats: buildItemStats(texts),
     });
   }
   const latestWeek = questions.map((q) => q.weekStart).sort().at(-1) ?? '';

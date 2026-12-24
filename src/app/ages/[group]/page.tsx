@@ -34,6 +34,7 @@ export async function generateMetadata({
     title: `${spec.decade}대 ${spec.sexLabel} 2027년 국가건강검진 대상·비용`,
     description: `2027년 ${spec.decade}대 ${spec.sexLabel}(홀수년 ${spec.oddBirthYearsIn2027[spec.oddBirthYearsIn2027.length - 1]}~${spec.oddBirthYearsIn2027[0]}년생)의 0원 일반검진, 10% 암검진, 연령 추가 항목과 짝수년 출생자 예외 기준.`,
     path: `/ages/${spec.slug}`,
+    ownImage: true,
   });
 }
 

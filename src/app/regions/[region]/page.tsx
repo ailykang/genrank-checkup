@@ -36,6 +36,7 @@ export async function generateMetadata({
     title: `${region.name} 국가건강검진 지정기관 ${region.totalCount.toLocaleString('ko-KR')}곳 현황`,
     description: `${region.name} 국가건강검진 지정기관 ${region.totalCount.toLocaleString('ko-KR')}곳${generalText}, 시군구별 기관 수 및 기관명 목록 (2025-10-31 공공데이터포털 기준).`,
     path: `/regions/${region.slug}`,
+    ownImage: true,
   });
 }
 

@@ -173,6 +173,60 @@ a:hover {
   margin-bottom: 18px;
 }
 
+.hero-compact h1 {
+  font-size: clamp(1.35rem, 5.4vw, 1.9rem);
+}
+
+.hero-status {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+/* 판정 카드 안의 GenRank 실측 대조 */
+.evidence {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface-subtle);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.evidence-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 6px;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.evidence-line {
+  margin: 0 0 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.evidence-gap {
+  color: #b42318;
+}
+
+.evidence-links {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+}
+
+.evidence-links .source-link {
+  overflow-wrap: anywhere;
+}
+
 .eyebrow {
   display: inline-block;
   padding: 4px 10px;

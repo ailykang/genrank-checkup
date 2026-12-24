@@ -25,6 +25,29 @@ describe('안정성 안내와 GenRank 링크 (소스 기준 확인)', () => {
     assert.ok(src.includes('검색·필터 모두 지우기'));
   });
 
+  it('README 첫 60줄 안에 서비스 설명·실행 방법·GenRank API 경로 표가 있다', () => {
+    const top = read('README.md').split('\n').slice(0, 60).join('\n');
+    for (const needle of ['git clone', 'npm install', 'GENRANK_API_KEY=', 'npm run dev', 'npm test', 'npm run build', '/api/v2/questions/results', '| 경로 |']) {
+      assert.ok(top.includes(needle), needle);
+    }
+    assert.ok(top.includes('docs/screenshots/mobile-390-home.png'));
+  });
+
+  it('홈은 입력 폼 → 판정 대조 → 차트 순서이고 카드 안에 GenRank 실측 대조가 있다', () => {
+    const home = read('src/app/page.tsx');
+    assert.ok(home.indexOf('<CheckupChecker') < home.indexOf('<ContrastChart />'));
+    const checker = read('src/components/CheckupChecker.tsx');
+    assert.ok(checker.includes('<ItemEvidence'));
+    assert.ok(checker.indexOf('{afterResults}') > checker.indexOf('bucket-ineligible'));
+  });
+
+  it('질문·시도·연령 상세 페이지마다 고유 og:image 라우트가 있다', () => {
+    for (const dir of ['questions/[slug]', 'regions/[region]', 'ages/[group]']) {
+      assert.ok(read(`src/app/${dir}/opengraph-image.tsx`).includes('renderOgCard({'), dir);
+      assert.ok(read(`src/app/${dir}/page.tsx`).includes('ownImage: true'), dir);
+    }
+  });
+
   it('홈과 푸터의 서버 렌더링 HTML에 GenRank 링크가 있다', () => {
     const home = read('src/app/page.tsx');
     assert.ok(home.includes('href={q.genrankUrl}'));
