@@ -43,7 +43,7 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
       setMessage(note);
     } catch {
       setStorageOk(false);
-      setMessage('이 브라우저에서는 저장할 수 없습니다(사생활 보호 모드 등). 화면을 닫으면 사라집니다.');
+      setMessage('이 브라우저에서는 저장할 수 없어요(사생활 보호 모드 등).');
     }
   }
 
@@ -51,12 +51,12 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
     const name = nickname.trim() || '나';
     const isUpdate = members.some((m) => m.nickname === name);
     if (!isUpdate && members.length >= MAX_FAMILY_MEMBERS) {
-      setMessage(`최대 ${MAX_FAMILY_MEMBERS}명까지 저장합니다. 한 명을 지운 뒤 다시 저장해 주세요.`);
+      setMessage(`최대 ${MAX_FAMILY_MEMBERS}명까지 저장해요. 한 명을 지운 뒤 다시 저장해 주세요.`);
       return;
     }
     save(
       upsertMember(members, { nickname: name, birthYear: current.birthYear, sex: current.sex, done: false }),
-      `${name}(${current.birthYear}년생) ${isUpdate ? '수정' : '저장'} 완료. 다음에 오면 여기서 바로 불러옵니다.`
+      `${name}(${current.birthYear}년생) ${isUpdate ? '수정' : '저장'}했어요.`
     );
     setNickname('');
   }
@@ -67,10 +67,10 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
     <section className="family-box" aria-labelledby="family-heading">
       <div className="live-head">
         <h3 id="family-heading" className="family-title">
-          우리 가족 2027년 검진 체크리스트
+          가족 2027년 검진 체크리스트
         </h3>
         {members.length > 0 && (
-          <span className="badge">
+          <span className="badge badge-ok">
             완료 {doneCount}/{members.length}명
           </span>
         )}
@@ -93,7 +93,7 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
           }}
         />
         <button type="button" className="btn-secondary" onClick={handleAdd} disabled={!storageOk}>
-          지금 입력({current.birthYear}년생 {current.sex === 'female' ? '여' : '남'}) 저장
+          {current.birthYear}년생 {current.sex === 'female' ? '여' : '남'} 저장
         </button>
       </div>
 
@@ -113,7 +113,12 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
                     <input
                       type="checkbox"
                       checked={m.done}
-                      onChange={() => save(toggleDone(members, m.id), `${m.nickname} 검진 ${m.done ? '미완료로' : '완료로'} 표시했습니다.`)}
+                      onChange={() =>
+                        save(
+                          toggleDone(members, m.id),
+                          `${m.nickname} 검진 ${m.done ? '미완료로' : '완료로'} 표시했어요.`
+                        )
+                      }
                     />
                     <span>
                       <strong>{m.nickname}</strong> {m.birthYear}년생 {m.sex === 'female' ? '여' : '남'} · 0원{' '}
@@ -131,7 +136,7 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
                       type="button"
                       className="link-btn"
                       aria-label={`${m.nickname} 지우기`}
-                      onClick={() => save(removeMember(members, m.id), `${m.nickname} 삭제 완료.`)}
+                      onClick={() => save(removeMember(members, m.id), `${m.nickname} 삭제했어요.`)}
                     >
                       지우기
                     </button>
@@ -141,23 +146,25 @@ export function FamilyChecklist({ current, onLoadOne, onLoadPair, onDownloadIcs 
             })}
           </ul>
           {members.length >= 2 && (
-            <button type="button" className="btn-primary" onClick={() => onLoadPair(members[0], members[1])}>
-              {members[0].nickname}·{members[1].nickname} 한 번에 불러와 비교
+            <button type="button" className="btn-primary btn-full" onClick={() => onLoadPair(members[0], members[1])}>
+              {members[0].nickname}·{members[1].nickname} 비교하기
             </button>
           )}
         </>
       ) : (
         <p className="field-hint">
-          저장한 사람이 없습니다. 별명을 적고 저장하면 다음 방문 때 한 번에 불러옵니다.
+          저장한 사람이 없어요. 별명을 적고 저장하면 다음에 바로 불러올 수 있어요.
         </p>
       )}
 
       {message && (
-        <p className="copy-feedback" role="status" aria-live="polite">
+        <p className="copy-feedback" role="status" aria-live="polite" style={{ marginTop: 8 }}>
           {message}
         </p>
       )}
-      <p className="field-hint">별명·출생연도·성별·완료 여부는 이 기기 브라우저에만 저장되고 서버로 보내지 않습니다.</p>
+      <p className="field-hint" style={{ marginTop: 6 }}>
+        이 기기 브라우저에만 저장되며 서버로 보내지 않아요.
+      </p>
     </section>
   );
 }

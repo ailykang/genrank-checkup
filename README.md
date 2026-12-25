@@ -24,13 +24,13 @@ npm run build      # 약 55쪽 생성 (typecheck 포함)
 
 키는 서버 환경변수로만 받으며 소스·클라이언트 번들·응답 JSON에 들어가지 않습니다.
 
-## 390×844 실화면 (가로 넘침 0px 측정)
+## 390×844 · 375×812 · 360×780 실화면 (전 해상도 가로 넘침 0px 측정)
 
-| 입력 폼이 최상단 | 판정 카드 안의 GenRank 실측 대조 | 231편 대 0편 막대 차트 |
+| 첫 화면: 입력과 0원·10% 요약이 한눈에 | 판정 카드 안의 접이식 GenRank 실측 대조 | 231편 대 0편 막대 차트 |
 |---|---|---|
-| ![첫 화면: 출생연도·성별 입력 폼](docs/screenshots/mobile-390-home.png) | ![위암·유방암 카드 안에서 AI 답 편수와 센터 TOP 3를 대조](docs/screenshots/mobile-390-result.png) | ![막대 차트와 질문별 원문 링크](docs/screenshots/mobile-390-chart.png) |
+| ![첫 화면: 출생연도·성별 입력과 0원·10% 요약](docs/screenshots/mobile-390-home.png) | ![판정 카드 안에서 AI 답 편수와 센터 TOP 3를 대조](docs/screenshots/mobile-390-result.png) | ![막대 차트와 질문별 원문 링크](docs/screenshots/mobile-390-chart.png) |
 
-디자인 토큰(`src/app/globals.css`): 글꼴 Pretendard Variable 17px/행간 1.6 · 글자 `#14191d` · 강조·버튼 `#142b34` · 바탕 면 `#f1efe9` · 경고 숫자 `#b42318` · 모서리 12px · 패널 안쪽 18px·간격 18px · 터치 영역 48px 이상. 화면 순서: **입력 → 고시 판정×GenRank 대조 카드 → 막대 차트 → `.ics` 일정·공단 1577-1000 전화**.
+디자인 토큰(`src/app/globals.css`): 글꼴 Pretendard Variable 16px/행간 1.58 · 글자 `#191f28` · 단일 브랜드 포인트 블루 `#1b64da` · 밝은 배경 `#f2f4f6` · 흰색 라운드 카드 `#ffffff`(모서리 20px) · 경고 숫자 `#c92a2a` · 터치 영역 44~48px 이상. 상단 55px 단일 앱 바(모바일 접이식 메뉴), 상세 조건·가족 비교·AI 근거는 접기(`<details>`)로 정리해 `390×844`/`375×812`/`360×780` 첫 화면에서 출생연도·성별 입력과 0원·10% 핵심 결과가 바로 보입니다. 화면 순서: **입력 → 핵심 요약·고시 판정×GenRank 대조 카드 → 막대 차트 → 전화 질문·`.ics` 일정·공단 1577-1000 전화**.
 
 ## 한눈에 보기
 

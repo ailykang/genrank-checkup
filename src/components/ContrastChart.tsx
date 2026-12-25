@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
 import { CONFIRMED_METRICS as M } from '@/lib/checkup-rules';
 
-const RED = '#b42318';
+const RED = '#c92a2a';
 
 const ROWS = [
   { key: 'told', label: '2027년 내 검진 대상을 알려준 답', count: M.toldMy2027EligibilityCount },
@@ -14,7 +14,6 @@ const ROWS = [
 type RowKey = (typeof ROWS)[number]['key'];
 
 // 막대 길이는 전체 답 대비 비율 그대로다. 0편은 막대 대신 빨간 점선 칸으로 보여 준다.
-// 출처 링크는 홈이 아니라, 그 수치가 가장 많이(0편이면 가장 대표적인) 나온 질문의 GenRank 원문이다.
 export function ContrastChart() {
   const questions = loadAnswersDataset().questions;
   const most = (pick: (q: QuestionSummary) => number) =>
@@ -27,8 +26,22 @@ export function ContrastChart() {
   };
   return (
     <section className="panel section-gap" aria-labelledby="contrast-heading">
-      <h2 id="contrast-heading">AI 답 {M.uniqueAnswerCount}편, 이만큼 비어 있었습니다</h2>
-      <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, display: 'grid', gap: 14 }}>
+      <h2 id="contrast-heading">AI 답 {M.uniqueAnswerCount}편, 이만큼 빠져 있었어요</h2>
+      <div className="hero-versus" aria-label="AI 답과 내 검진 대상 안내 비교">
+        <div>
+          <span className="versus-num">{M.uniqueAnswerCount}편</span>
+          <span className="versus-label">GenRank AI 답</span>
+        </div>
+        <span className="versus-vs" aria-hidden="true">
+          vs
+        </span>
+        <div>
+          <span className="versus-num versus-zero">{M.toldMy2027EligibilityCount}편</span>
+          <span className="versus-label">2027년 내 대상 안내</span>
+        </div>
+      </div>
+
+      <ul style={{ listStyle: 'none', margin: '16px 0 0', padding: 0, display: 'grid', gap: 14 }}>
         {ROWS.map((row) => {
           const isZero = row.count === 0;
           const percent = (row.count / M.uniqueAnswerCount) * 100;
@@ -39,15 +52,15 @@ export function ContrastChart() {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'baseline',
-                  gap: 12,
+                  gap: 10,
                   marginBottom: 6,
                 }}
               >
-                <span style={{ fontWeight: 600 }}>{row.label}</span>
+                <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{row.label}</span>
                 <span
                   style={{
                     fontWeight: 800,
-                    fontSize: isZero ? '1.6rem' : '1.15rem',
+                    fontSize: isZero ? '1.35rem' : '1.05rem',
                     color: isZero ? RED : 'var(--ink)',
                     whiteSpace: 'nowrap',
                   }}
@@ -55,16 +68,11 @@ export function ContrastChart() {
                   {row.count}편
                 </span>
               </div>
-              <div className="row-source">
-                <a href={source[row.key].genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
-                  GenRank 원문: {source[row.key].title} ↗ · {M.weekRangeLabel}
-                </a>
-              </div>
               <div
                 aria-hidden="true"
                 style={{
-                  height: 18,
-                  borderRadius: 9,
+                  height: 12,
+                  borderRadius: 999,
                   background: 'var(--surface-subtle)',
                   border: isZero ? `2px dashed ${RED}` : '1px solid var(--border)',
                   overflow: 'hidden',
@@ -74,21 +82,32 @@ export function ContrastChart() {
                   <div
                     style={{
                       width: `${percent}%`,
-                      minWidth: 6,
+                      minWidth: 8,
                       height: '100%',
+                      borderRadius: 999,
                       background: 'var(--accent)',
                     }}
                   />
                 )}
               </div>
+              <div className="row-source">
+                <a
+                  href={source[row.key].genrankUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="source-link"
+                >
+                  원문: {source[row.key].title} ↗
+                </a>
+              </div>
             </li>
           );
         })}
       </ul>
+
       <p className="field-hint" style={{ marginTop: 12 }}>
-        출처: 질문 11개의 GenRank 원문은 <Link href="/questions">질문별 분석</Link>에서 하나씩 열 수 있습니다
-        · 측정 주 {M.weekRangeLabel}. 막대 길이는 전체 {M.uniqueAnswerCount}편 대비 비율입니다. 건수를 센 방법과 한계는{' '}
-        <Link href="/methodology">조사 방법</Link>에서 볼 수 있습니다.
+        측정 주 {M.weekRangeLabel} · <Link href="/questions">질문 11개 전체 보기</Link> ·{' '}
+        <Link href="/methodology">조사 방법</Link>
       </p>
     </section>
   );
