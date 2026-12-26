@@ -81,3 +81,19 @@ export function combineEvidence(
     .map(([name, count]) => ({ name, count }));
   return total;
 }
+
+/**
+ * 접힘 요약에서 분모 오독을 막기 위해
+ * '전체 조사 답 수 → 해당 검사 권고 답 수 → 0원(국가검진)/10% 언급 답 수' 3단계를 한 줄에 명시한다.
+ */
+export function formatEvidenceShortHook(
+  evidence: Pick<ItemEvidence, 'answers' | 'exam' | 'national' | 'copay10'>,
+  bucket: 'free' | 'copay10'
+): string {
+  if (evidence.exam === 0) {
+    return `${evidence.answers}편 조사 · 언급 0편`;
+  }
+  const mentioned = bucket === 'copay10' ? evidence.copay10 : evidence.national;
+  const label = bucket === 'copay10' ? '10%' : '0원';
+  return `${evidence.answers}편 조사 · 권고 ${evidence.exam} · ${label} ${mentioned}`;
+}

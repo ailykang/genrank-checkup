@@ -1,6 +1,7 @@
 import {
   combineEvidence,
   evidenceSlugs,
+  formatEvidenceShortHook,
   isEvidenceItemId,
   type EvidenceItemId,
   type ItemStat,
@@ -40,11 +41,8 @@ export function ItemEvidence({ itemId, itemName, bucket, age, bundle }: ItemEvid
       : `${itemName} 검사`;
   const last = examName.charCodeAt(examName.length - 1);
   const exam = `${examName}${last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0 ? '을' : '를'}`;
-  const keyLabel = bucket === 'copay10' ? '본인부담 10%' : '국가검진(0원)';
-  const shortHook =
-    evidence.exam === 0
-      ? `AI ${evidence.answers}편 중 언급 0편`
-      : `AI ${evidence.exam}편 중 ${bucket === 'copay10' ? '10%' : '0원'} 언급 ${key}편`;
+  const keyLabelWithParticle = bucket === 'copay10' ? '본인부담 10%를' : '국가검진(0원)을';
+  const shortHook = formatEvidenceShortHook(evidence, bucket);
 
   return (
     <details className="evidence-details">
@@ -64,12 +62,14 @@ export function ItemEvidence({ itemId, itemName, bucket, age, bundle }: ItemEvid
         </p>
         {evidence.exam === 0 ? (
           <p className="evidence-line">
-            AI 답 <strong>{evidence.answers}편</strong>은 {exam} 한 번도 말하지 않았습니다.
+            관련 질문 {evidence.slugs.length}개(AI 답 <strong>{evidence.answers}편</strong> 조사)에서{' '}
+            {exam} 언급한 답은 <strong>0편</strong>입니다.
           </p>
         ) : (
           <p className="evidence-line">
-            AI 답 <strong>{evidence.answers}편</strong> 중 <strong>{evidence.exam}편</strong>이 {exam} 권했지만,{' '}
-            {keyLabel}를 말한 답은 <strong className="evidence-gap">{key}편뿐</strong>입니다(누락{' '}
+            관련 질문 {evidence.slugs.length}개(AI 답 <strong>{evidence.answers}편</strong> 조사) 중{' '}
+            <strong>{evidence.exam}편</strong>이 {exam} 권했고, 그중 {keyLabelWithParticle} 언급한 답은{' '}
+            <strong className="evidence-gap">{key}편</strong>입니다(권고 {evidence.exam}편 중 미언급{' '}
             {evidence.exam - key}편).
           </p>
         )}

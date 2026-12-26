@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FamilyChecklist } from '@/components/FamilyChecklist';
 import type { FamilyMember } from '@/lib/family-store';
 import {
@@ -18,6 +18,7 @@ import { ItemEvidence, type EvidenceBundle } from '@/components/ItemEvidence';
 import { AddonCostCalculator } from '@/components/AddonCostCalculator';
 import type { HiraLiveReadiness } from '@/lib/hira-api';
 import {
+  ADDON_COST_CATALOG,
   DEFAULT_HIRA_TIER,
   DEFAULT_SELECTED_ADDON_IDS,
   calculateAddonCostSummary,
@@ -79,7 +80,9 @@ export function CheckupChecker({
   const [revealed, setRevealed] = useState(true);
   const [icsMonth, setIcsMonth] = useState<number>(3);
   const [copyMessage, setCopyMessage] = useState<string>('');
+  const [heroCopyMessage, setHeroCopyMessage] = useState<string>('');
   const [icsMessage, setIcsMessage] = useState<string>('');
+  const phoneSectionRef = useRef<HTMLElement | null>(null);
   const [compareOn, setCompareOn] = useState(false);
   const [yearB, setYearB] = useState<number>(1961);
   const [yearBText, setYearBText] = useState<string>('1961');
@@ -130,6 +133,10 @@ export function CheckupChecker({
     () => calculateAddonCostSummary(selectedAddonIds, hiraTier),
     [selectedAddonIds, hiraTier]
   );
+  const selectedAddonItems = useMemo(
+    () => ADDON_COST_CATALOG.filter((item) => selectedAddonIds.has(item.id)),
+    [selectedAddonIds]
+  );
   const phoneScript = useMemo(
     () => buildPhoneScript(input, evaluation, addonSummary.phoneAddonLabels),
     [input, evaluation, addonSummary.phoneAddonLabels]
@@ -146,11 +153,27 @@ export function CheckupChecker({
       return next;
     });
     setCopyMessage('');
+    setHeroCopyMessage('');
   }
 
   function handleResetAddons() {
     setSelectedAddonIds(new Set());
     setCopyMessage('');
+    setHeroCopyMessage('');
+  }
+
+  function scrollAndFocusSection(el: HTMLElement | null) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.focus({ preventScroll: true });
+  }
+
+  function handleJumpToPhoneScript() {
+    scrollAndFocusSection(phoneSectionRef.current);
+  }
+
+  function handleJumpToAddons() {
+    scrollAndFocusSection(document.getElementById('addon-cost-section'));
   }
 
   const highlightedAddonIds = useMemo(() => {
@@ -175,6 +198,7 @@ export function CheckupChecker({
     setBirthYear(clamped);
     setBirthYearText(String(clamped));
     setCopyMessage('');
+    setHeroCopyMessage('');
   }
 
   function handleYearInputChange(raw: string) {
@@ -185,6 +209,7 @@ export function CheckupChecker({
       if (parsed >= MIN_BIRTH_YEAR && parsed <= MAX_BIRTH_YEAR) {
         setBirthYear(parsed);
         setCopyMessage('');
+        setHeroCopyMessage('');
       }
     }
   }
@@ -217,10 +242,24 @@ export function CheckupChecker({
   }
 
   async function handleCopyScript() {
+    const ok = await copyText(phoneScript);
+    const addonNote =
+      selectedAddonItems.length > 0 ? ` (추가 검사 ${selectedAddonItems.length}건 포함)` : '';
     setCopyMessage(
-      (await copyText(phoneScript))
-        ? '전화 질문을 복사했어요.'
+      ok
+        ? `전화 질문을 복사했어요.${addonNote}`
         : '자동 복사가 막혀 있어요. 위 문장을 길게 눌러 복사해 주세요.'
+    );
+  }
+
+  async function handleCopyScriptFromHero() {
+    const ok = await copyText(phoneScript);
+    const addonNote =
+      selectedAddonItems.length > 0 ? ` (추가 검사 ${selectedAddonItems.length}건 포함)` : '';
+    setHeroCopyMessage(
+      ok
+        ? `전화 질문을 복사했어요.${addonNote}`
+        : '자동 복사가 막혀 있어요. 아래 전화 질문 보기에서 직접 복사해 주세요.'
     );
   }
 
@@ -370,7 +409,11 @@ export function CheckupChecker({
                   name="sex"
                   value="female"
                   checked={sex === 'female'}
-                  onChange={() => setSex('female')}
+                  onChange={() => {
+                    setSex('female');
+                    setCopyMessage('');
+                    setHeroCopyMessage('');
+                  }}
                 />
                 여성
               </label>
@@ -380,7 +423,11 @@ export function CheckupChecker({
                   name="sex"
                   value="male"
                   checked={sex === 'male'}
-                  onChange={() => setSex('male')}
+                  onChange={() => {
+                    setSex('male');
+                    setCopyMessage('');
+                    setHeroCopyMessage('');
+                  }}
                 />
                 남성
               </label>
@@ -461,15 +508,15 @@ export function CheckupChecker({
 
       {revealed && (
         <>
-          {/* 2. 첫 화면에 바로 보이는 핵심 결과 요약 카드 */}
-          <section className="result-hero-card" role="status" aria-live="polite" aria-label="2027년 검진 결과 요약">
+          {/* 2. 첫 화면에 바로 보이는 핵심 결과 요약 카드 + 전화 질문 즉시 CTA */}
+          <section className="result-hero-card" aria-label="2027년 검진 결과 요약">
             <div className="result-hero-meta">
               <span>
                 {evaluation.birthYear}년생 {evaluation.sex === 'female' ? '여성' : '남성'} ({evaluation.age}세)
               </span>
               <span>2027년 국가건강검진</span>
             </div>
-            <p className="result-hero-headline">
+            <p className="result-hero-headline" aria-live="polite">
               {eligibleTotal > 0 ? (
                 <>
                   <span className="accent-num">0원 {evaluation.freeItems.length}건</span> · 10%{' '}
@@ -493,6 +540,31 @@ export function CheckupChecker({
                 <span className="kpi-num">{evaluation.notEligibleItems.length}건</span>
               </a>
             </div>
+
+            <div className="hero-cta-row">
+              <button
+                type="button"
+                className="btn-primary hero-cta-btn"
+                onClick={handleCopyScriptFromHero}
+              >
+                전화 질문 바로 복사
+              </button>
+              <a
+                href="#phone-action-section"
+                className="btn-secondary hero-cta-btn"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleJumpToPhoneScript();
+                }}
+              >
+                전화 질문 보기
+              </a>
+            </div>
+            {heroCopyMessage && (
+              <p className="copy-feedback hero-copy-feedback" role="status" aria-live="polite">
+                {heroCopyMessage}
+              </p>
+            )}
           </section>
 
           {/* 3. 항목별 3분류 카드 (제목 + 0원/10% 칩 + 1줄 요약 + 접이식 AI 대조) */}
@@ -699,6 +771,7 @@ export function CheckupChecker({
             selectedIds={selectedAddonIds}
             onToggleItem={handleToggleAddon}
             onResetSelection={handleResetAddons}
+            onJumpToPhoneScript={handleJumpToPhoneScript}
             summary={addonSummary}
             paidItemCounts={paidItemCounts}
             paidItemLinks={paidItemLinks}
@@ -711,13 +784,61 @@ export function CheckupChecker({
           {/* 5. 고시 판정 다음: 231편 vs 0편 막대 차트 */}
           {afterResults}
 
-          {/* 6. 섹션별 단일 핵심 행동: 병원 전화 질문 복사 */}
-          <section className="action-panel" aria-labelledby="phone-action-heading">
+          {/* 6. 섹션별 단일 핵심 행동: 병원 전화 질문 복사 (선택된 추가 검사 1:1 반영) */}
+          <section
+            id="phone-action-section"
+            ref={phoneSectionRef}
+            tabIndex={-1}
+            className="action-panel"
+            aria-labelledby="phone-action-heading"
+          >
             <h2 id="phone-action-heading">병원 예약 전화할 때 이렇게 물어보세요</h2>
             <p className="field-hint">
-              지금 입력한 조건과 위에서 고른 추가 검사({addonSummary.phoneAddonLabels.length}건)로
-              브라우저에서만 만들어요.
+              지금 입력한 2027년 조건과 선택한 추가 검사({selectedAddonItems.length}건)가 아래 문장에
+              1:1로 반영돼요. 브라우저 안에서만 만들어집니다.
             </p>
+
+            <div className="script-addon-bar" aria-live="polite">
+              <div className="script-addon-head">
+                <span className="script-addon-label">
+                  {selectedAddonItems.length > 0
+                    ? `포함된 추가 검사 ${selectedAddonItems.length}건`
+                    : '선택한 추가 검사 없음 (국가검진 기본 질문만 포함)'}
+                </span>
+                <a
+                  href="#addon-cost-section"
+                  className="addon-jump-link"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleJumpToAddons();
+                  }}
+                >
+                  {selectedAddonItems.length > 0 ? '항목 변경 ↑' : '추가 검사 고르기 ↑'}
+                </a>
+              </div>
+              {selectedAddonItems.length > 0 && (
+                <ul className="script-addon-chips" aria-label="전화 질문에 포함된 추가 검사 목록">
+                  {selectedAddonItems.map((item, idx) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="script-addon-chip"
+                        onClick={() => handleToggleAddon(item.id)}
+                        aria-label={`${item.phoneLabel} 전화 질문에서 빼기`}
+                      >
+                        <span>
+                          {idx + 1}. {item.phoneLabel}
+                        </span>
+                        <span className="script-addon-remove" aria-hidden="true">
+                          ×
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
             <div className="script-box" aria-live="polite">
               {phoneScript}
             </div>

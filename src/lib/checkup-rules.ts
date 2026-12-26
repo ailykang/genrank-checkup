@@ -540,7 +540,7 @@ export function evaluateCheckup2027(input: CheckupInput): CheckupEvaluation {
 export function buildPhoneScript(
   input: CheckupInput,
   evaluation: CheckupEvaluation,
-  selectedAddons: readonly string[] = []
+  selectedAddons?: readonly string[]
 ): string {
   const activeNames = [
     ...evaluation.freeItems.map((i) => i.name),
@@ -549,15 +549,14 @@ export function buildPhoneScript(
 
   const hasStomach = evaluation.copay10Items.some((i) => i.id === 'cancer-stomach');
   const hasColorectal = evaluation.freeItems.some((i) => i.id === 'cancer-colorectal');
+  const hasExplicitAddonList = selectedAddons !== undefined;
 
   const uniqueAddons = Array.from(
-    new Set(
-      selectedAddons.filter((label) => !(hasStomach && label.includes('위 수면내시경')))
-    )
+    new Set((selectedAddons ?? []).map((label) => label.trim()).filter(Boolean))
   );
   const addonSuffix =
     uniqueAddons.length > 0
-      ? ` 추가로 ${uniqueAddons.join(', ')}의 비급여 비용과 당일 함께 진행 가능한지도 확인 부탁드립니다.`
+      ? ` 추가로 선택한 ${uniqueAddons.length}건(${uniqueAddons.join(', ')})의 비급여 비용과 당일 함께 진행 가능한지도 확인 부탁드립니다.`
       : '';
 
   if (activeNames.length === 0) {
@@ -569,7 +568,7 @@ export function buildPhoneScript(
 
   const extraQuestionParts: string[] = [];
 
-  if (hasStomach) {
+  if (hasStomach && !hasExplicitAddonList) {
     extraQuestionParts.push('위내시경 수면(진정) 추가 비용');
   }
   if (hasColorectal) {

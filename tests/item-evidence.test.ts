@@ -5,6 +5,7 @@ import {
   combineEvidence,
   evidenceSlugs,
   extractCenters,
+  formatEvidenceShortHook,
   isEvidenceItemId,
 } from '../src/lib/item-evidence';
 import { loadAnswersDataset } from '../src/lib/answers-data';
@@ -75,5 +76,32 @@ describe('항목별 AI 답 통계', () => {
     for (const q of loadAnswersDataset().questions) {
       assert.match(q.genrankUrl, /^https:\/\/www\.genrank\.com\/ko-kr\/q\/[a-z0-9-]+$/);
     }
+  });
+
+  it('항목별 요약 훅은 전체 조사 답 수·검사 권고 수·0원/10% 언급 수 분모 관계를 오독 없이 표기한다', () => {
+    const { questions } = summarizeBulkResults(loadSnapshot());
+    const statsBySlug = Object.fromEntries(questions.map((q) => [q.slug, q.itemStats]));
+
+    // 50세 일반건강검진: 2개 질문 12편 조사 -> 6편 권고 -> 5편 국가검진(0원) 언급
+    const general50 = combineEvidence('general-checkup', evidenceSlugs('general-checkup', 50), statsBySlug);
+    assert.ok(general50);
+    assert.equal(general50.answers, 12);
+    assert.equal(general50.exam, 6);
+    assert.equal(general50.national, 5);
+    assert.equal(formatEvidenceShortHook(general50, 'free'), '12편 조사 · 권고 6 · 0원 5');
+
+    // 50세 위암검진: 1개 질문 6편 조사 -> 4편 권고 -> 0편 10% 언급
+    const stomach50 = combineEvidence('cancer-stomach', evidenceSlugs('cancer-stomach', 50), statsBySlug);
+    assert.ok(stomach50);
+    assert.equal(stomach50.answers, 6);
+    assert.equal(stomach50.exam, 4);
+    assert.equal(stomach50.copay10, 0);
+    assert.equal(formatEvidenceShortHook(stomach50, 'copay10'), '6편 조사 · 권고 4 · 10% 0');
+
+    // 검사 언급이 0편인 경우
+    assert.equal(
+      formatEvidenceShortHook({ answers: 8, exam: 0, national: 0, copay10: 0 }, 'free'),
+      '8편 조사 · 언급 0편'
+    );
   });
 });

@@ -20,6 +20,7 @@ interface AddonCostCalculatorProps {
   selectedIds: ReadonlySet<string>;
   onToggleItem: (id: string) => void;
   onResetSelection: () => void;
+  onJumpToPhoneScript: () => void;
   summary: AddonCostSummary;
   paidItemCounts: PaidItemCount[];
   paidItemLinks: Record<string, string>;
@@ -36,6 +37,7 @@ export function AddonCostCalculator({
   selectedIds,
   onToggleItem,
   onResetSelection,
+  onJumpToPhoneScript,
   summary,
   paidItemCounts,
   paidItemLinks,
@@ -52,10 +54,11 @@ export function AddonCostCalculator({
   const extraMatched = ADDON_COST_CATALOG.filter(
     (item) => item.status === 'matched' && !item.featured
   );
+  const allMatched = [...featuredMatched, ...extraMatched];
   const excludedItems = ADDON_COST_CATALOG.filter((item) => item.status !== 'matched');
   const extraSelectedCount = extraMatched.filter((i) => selectedIds.has(i.id)).length;
   const excludedSelectedCount = excludedItems.filter((i) => selectedIds.has(i.id)).length;
-  const matchedTotalCount = featuredMatched.length + extraMatched.length;
+  const matchedTotalCount = allMatched.length;
 
   function renderItemRow(item: AddonCostItem) {
     const checked = selectedIds.has(item.id);
@@ -87,7 +90,11 @@ export function AddonCostCalculator({
                 <span className="addon-price-med">중간값 {formatKrw(price.median)}</span>
               ) : isExcluded ? (
                 <span className="addon-price-excluded">
-                  {item.status === 'mismatch' ? '항목 불일치 · 합산 제외' : '비공개 · 합산 제외'}
+                  {showPrices
+                    ? item.status === 'mismatch'
+                      ? '항목 불일치 · 합산 제외'
+                      : '비공개 · 합산 제외'
+                    : '병원 직접 문의'}
                 </span>
               ) : (
                 <span className="addon-price-excluded">병원 비용 확인</span>
@@ -96,24 +103,18 @@ export function AddonCostCalculator({
 
             {showPrices && price && price.min !== null && price.max !== null ? (
               <span className="addon-range">
-                {summary.tierLabel} 범위 {formatKrw(price.min)} ~ {formatKrw(price.max)} · 코드{' '}
-                <code>{item.npayCd}</code>
+                {summary.tierLabel} 범위 {formatKrw(price.min)} ~ {formatKrw(price.max)}
               </span>
-            ) : !isExcluded && item.npayCd ? (
-              <span className="addon-range">
-                심평원 비급여 코드 <code>{item.npayCd}</code> 연동 준비 · 최신 공식 수치 검증 전
-                금액 미표시
-              </span>
-            ) : (
+            ) : showPrices && isExcluded ? (
               <span className="addon-range">{item.mappingNote}</span>
-            )}
+            ) : null}
           </span>
         </label>
 
         <div className="addon-meta-row">
           <span className="addon-why">{item.whyPaid}</span>
           <span className="addon-genrank">
-            AI {mentionCount}/{totalAnswers}편 ·{' '}
+            AI {mentionCount}/{totalAnswers}편 언급 ·{' '}
             <a href={linkUrl} target="_blank" rel="noopener noreferrer">
               GenRank 원문 ↗
             </a>
@@ -124,15 +125,20 @@ export function AddonCostCalculator({
   }
 
   return (
-    <section className="addon-panel" aria-labelledby="addon-cost-heading">
+    <section
+      id="addon-cost-section"
+      tabIndex={-1}
+      className="addon-panel"
+      aria-labelledby="addon-cost-heading"
+    >
       <div className="addon-panel-top">
         <div>
           <h2 id="addon-cost-heading">
             {showPrices ? '선택한 추가 검사 예상 자비' : '선택한 추가 검사 비용 확인 질문'}
           </h2>
           <p className="field-hint">
-            국가검진은 0원·10%이지만, AI 답 {totalAnswers}편에서 자주 권한 추가 검사는 별도 비급여
-            자비가 듭니다. 받을 항목을 고르면 아래 병원 전화 질문에 바로 들어갑니다.
+            국가검진 외에 AI 답 {totalAnswers}편에서 자주 권하는 비급여 검사예요. 받을 항목을 고르면
+            병원 전화 질문에 1:1로 바로 담겨요.
           </p>
         </div>
       </div>
@@ -154,22 +160,35 @@ export function AddonCostCalculator({
         </div>
       )}
 
-      {/* 요약 박스: 최신 API 검증 전에는 미검증 비용 숫자 생략 */}
-      <div className="addon-summary-box" role="status" aria-live="polite">
+      {/* 요약 박스: 일반 사용자 문구는 간결하게 유지, 최신 API 검증 전 미검증 비용 숫자 생략 */}
+      <div className="addon-summary-box">
         <div className="addon-summary-head">
           <span className="addon-summary-label">
             {showPrices
               ? `${summary.tierLabel} 기준 (전국 ${summary.tierInstitutionCount.toLocaleString('ko-KR')}곳 · 최신 공식 검증)`
-              : readiness.statusLabel}
+              : '병원 직접 확인 항목'}
           </span>
-          {selectedIds.size > 0 && (
-            <button type="button" className="addon-reset-btn" onClick={onResetSelection}>
-              선택 초기화
-            </button>
-          )}
+          <div className="addon-summary-actions">
+            <a
+              href="#phone-action-section"
+              className="addon-jump-link"
+              onClick={(e) => {
+                e.preventDefault();
+                onJumpToPhoneScript();
+              }}
+            >
+              전화 질문 보기 ↓
+            </a>
+            {selectedIds.size > 0 && (
+              <button type="button" className="addon-reset-btn" onClick={onResetSelection}>
+                선택 초기화
+              </button>
+            )}
+          </div>
         </div>
 
-        {showPrices ? (
+        <div role="status" aria-live="polite">
+          {showPrices ? (
           summary.totalMedian !== null ? (
             <>
               <p className="addon-total-amount">
@@ -196,15 +215,16 @@ export function AddonCostCalculator({
           <>
             <p className="addon-total-empty" style={{ marginTop: 8, marginBottom: 4 }}>
               {selectedIds.size > 0
-                ? `병원에 비용 확인할 추가 검사 ${selectedIds.size}건이 전화 질문에 담겼어요.`
+                ? `추가 검사 ${selectedIds.size}건(${summary.phoneAddonLabels.join(' · ')})이 전화 질문에 담겼어요.`
                 : '고려 중인 추가 검사를 고르면 병원 예약 전화 질문에 바로 담겨요.'}
             </p>
             <p className="addon-disclaimer" style={{ marginTop: 4 }}>
-              최신 심평원 비급여 Open API(data.go.kr/15001700) 키 연동·검증 전이므로 미검증 비용
-              숫자는 생략했습니다. 실제 비용과 의학적 필요 여부는 예약 병원에서 직접 확인하세요.
+              비용은 병원마다 다르고 공식 최신 금액 확인 전이라 숫자를 표시하지 않아요. 실제 비용과
+              필요 여부는 예약 병원에서 직접 확인하세요.
             </p>
           </>
         )}
+        </div>
 
         {showPrices && summary.selectedExcludedItems.length > 0 && (
           <p className="addon-excluded-notice">
@@ -221,7 +241,7 @@ export function AddonCostCalculator({
       {/* 주요 항목 5종 (바로 토글) */}
       <div className="addon-list">{featuredMatched.map(renderItemRow)}</div>
 
-      {/* 나머지 심평원 코드 매핑 항목 5종 (접이식) */}
+      {/* 나머지 추가 검사 항목 5종 (접이식) */}
       <details className="sub-details addon-sub-details">
         <summary>
           <span>추가 검사 항목 {extraMatched.length}종 더 보기</span>
@@ -235,34 +255,38 @@ export function AddonCostCalculator({
         </div>
       </details>
 
-      {/* 공개 대상 아님 / 검사 종류 불일치 항목 5종 (접이식) */}
+      {/* 별도 병원 문의 항목 5종 (접이식) */}
       <details className="sub-details addon-sub-details">
         <summary>
-          <span>비급여 공개 대상 아님 · 항목 불일치 {excludedItems.length}종 보기</span>
+          <span>별도 확인이 필요한 추가 검사 {excludedItems.length}종 보기</span>
           <span className="summary-right">
-            {excludedSelectedCount > 0 ? `${excludedSelectedCount}건 전화 문의` : '합산 제외'}
+            {excludedSelectedCount > 0 ? `${excludedSelectedCount}건 전화 문의` : '열기'}
             <span className="chev" aria-hidden="true" />
           </span>
         </summary>
         <p className="field-hint" style={{ marginTop: 8 }}>
-          아래 항목은 심평원 비급여 공개 대상에 없거나 검사 종류가 달라(예: 대장내시경 검사비와
-          진정비 구분) 금액 합산에서 제외됩니다. 체크하면 병원 전화 질문 문구에 포함됩니다.
+          심평원 비급여 공개 대상에 없거나 검사 종류가 달라 가격 비교에서 제외된 항목이에요.
+          체크하면 병원 전화 질문에 그대로 포함됩니다.
         </p>
         <div className="addon-list" style={{ marginTop: 10 }}>
           {excludedItems.map(renderItemRow)}
         </div>
       </details>
 
-      {/* 출처 · API 연동 준비 근거 (접이식) */}
+      {/* 기술 근거 · 심평원 연동 상태 · 항목 코드 (기본 접힘) */}
       <details className="sub-details addon-sub-details">
         <summary>
-          <span>심평원 비급여 API 연동 준비 · 항목 코드({matchedTotalCount}종) 근거</span>
+          <span>심평원 비급여 연동 상태 · 항목 코드({matchedTotalCount}종) 및 출처</span>
           <span className="summary-right">
-            근거 보기
+            세부 근거
             <span className="chev" aria-hidden="true" />
           </span>
         </summary>
         <div className="addon-source-box">
+          <p className="evidence-line">
+            <strong>현재 연동 상태:</strong> {readiness.statusLabel} (
+            <code>{readiness.status}</code> · 미검증 비용 숫자 비노출 원칙 적용 중)
+          </p>
           <p className="evidence-line">
             <strong>공식 연동 대상:</strong> 건강보험심사평가원{' '}
             <a href={readiness.portalUrl} target="_blank" rel="noopener noreferrer">
@@ -271,8 +295,8 @@ export function AddonCostCalculator({
             · 엔드포인트 <code>{readiness.endpointBase}</code>
           </p>
           <p className="evidence-line">
-            <strong>미검증 수치 비노출 원칙:</strong> 서버 환경변수 <code>HIRA_API_KEY</code> 발급
-            및 최신 공식 응답 검증 전에는 비용 숫자를 화면에 표시하지 않습니다. (코드 매핑 검증
+            <strong>미검증 수치 비노출 원칙:</strong> 서버 환경변수 <code>HIRA_API_KEY</code> 연동
+            및 최신 공식 응답 검증 전에는 비용 숫자를 화면에 표시하지 않습니다. (항목 코드 매핑
             기준:{' '}
             <a
               href={HIRA_SNAPSHOT.source.sourceUrl}
@@ -283,7 +307,27 @@ export function AddonCostCalculator({
             </a>
             )
           </p>
-          <p className="evidence-line" style={{ marginBottom: 0 }}>
+          <p className="evidence-line" style={{ marginBottom: 4 }}>
+            <strong>매핑된 심평원 공식 비급여 코드 ({matchedTotalCount}종):</strong>
+          </p>
+          <ul className="addon-code-list">
+            {allMatched.map((item) => (
+              <li key={item.id}>
+                <span>{item.label}</span> · <code>{item.npayCd}</code>
+              </li>
+            ))}
+          </ul>
+          <p className="evidence-line" style={{ marginTop: 8, marginBottom: 4 }}>
+            <strong>합산 제외 항목 ({excludedItems.length}종 · 공개 대상 아님/종류 불일치):</strong>
+          </p>
+          <ul className="addon-code-list">
+            {excludedItems.map((item) => (
+              <li key={item.id}>
+                <span>{item.phoneLabel}</span>: {item.mappingNote}
+              </li>
+            ))}
+          </ul>
+          <p className="evidence-line" style={{ marginTop: 8, marginBottom: 0 }}>
             <strong>GenRank 단어 검사:</strong> 측정 주 {weekRangeLabel} ·{' '}
             <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
               GenRank 원문 ↗

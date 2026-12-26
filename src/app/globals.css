@@ -781,6 +781,26 @@ details[open] > summary .chev {
   color: var(--ink);
 }
 
+.hero-cta-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hero-cta-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.hero-copy-feedback {
+  margin: 8px 0 0;
+  font-size: 0.83rem;
+}
+
 /* ── 3 Result Buckets (깔끔한 화이트 카드 + 칩 + 접이식 근거) ── */
 .buckets-grid {
   display: grid;
@@ -1165,6 +1185,47 @@ details[open] > summary .chev {
   margin-bottom: 14px;
   box-shadow: var(--shadow-card);
   min-width: 0;
+  scroll-margin-top: 72px;
+}
+
+.addon-panel:focus {
+  outline: none;
+}
+
+.addon-panel:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.addon-summary-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.addon-jump-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.addon-jump-link:hover {
+  text-decoration: underline;
+}
+
+.addon-code-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
 }
 
 .addon-panel h2 {
@@ -1534,6 +1595,74 @@ details[open] > summary .chev {
   padding: 20px 18px;
   margin-bottom: 14px;
   box-shadow: var(--shadow-card);
+  scroll-margin-top: 72px;
+}
+
+.action-panel:focus {
+  outline: none;
+}
+
+.action-panel:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.script-addon-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.script-addon-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.script-addon-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.script-addon-chips {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.script-addon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.script-addon-chip:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.script-addon-remove {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .script-box {
