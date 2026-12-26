@@ -113,6 +113,20 @@ export const OFFICIAL_SOURCES = [
     note: '전국 17개 시도·시군구별 검진기관 명단 (전화·주소·토요일 운영 여부 미포함)',
   },
   {
+    id: 'hira-nonpayment-2024',
+    title: '2024년 비급여 진료비용 및 제증명수수료 통계(표) (국가승인통계 제354006호)',
+    org: '건강보험심사평가원 (HIRA)',
+    url: 'https://repository.hira.or.kr/handle/2019.oak/3423',
+    note: '보건복지부 고시 제2023-274호 별표1 기준 전국 71,773개 병·의원(2024년 4~8월 보고, 2024년 8월 공표) 종별 최저·최고·평균·중간금액 스냅샷 (미공개·검사 종류 불일치 항목 합산 제외)',
+  },
+  {
+    id: 'data-hira-openapi',
+    title: '건강보험심사평가원 비급여진료비정보조회서비스 (오픈API 안내)',
+    org: '공공데이터포털 (data.go.kr)',
+    url: 'https://www.data.go.kr/data/15001700/openapi.do',
+    note: '병원별·종별·지역별 비급여 진료비용 공개 표준 API (현재 정적 스냅샷으로 무키 동작)',
+  },
+  {
     id: 'genrank',
     title: '건강검진 분야 AI 답변 수집 데이터',
     org: 'GenRank',
@@ -525,22 +539,34 @@ export function evaluateCheckup2027(input: CheckupInput): CheckupEvaluation {
 
 export function buildPhoneScript(
   input: CheckupInput,
-  evaluation: CheckupEvaluation
+  evaluation: CheckupEvaluation,
+  selectedAddons: readonly string[] = []
 ): string {
   const activeNames = [
     ...evaluation.freeItems.map((i) => i.name),
     ...evaluation.copay10Items.map((i) => i.name),
   ];
 
-  if (activeNames.length === 0) {
-    if (!evaluation.isAdultEligible) {
-      return `안녕하세요, ${input.birthYear}년생인데요. 2027년 공단 국가검진 대상 전이라 필요한 기본 검사만 따로 예약할 수 있는지, 비용과 예약 가능 일정을 여쭤봐도 될까요?`;
-    }
-    return `안녕하세요, ${input.birthYear}년생 짝수년 출생이라 2027년 정기 국가검진 대상이 아닌데요. 혹시 전년도 미수검 이월 검진이나 필요한 단품 검사만 따로 예약 가능한지 여쭤봐도 될까요?`;
-  }
-
   const hasStomach = evaluation.copay10Items.some((i) => i.id === 'cancer-stomach');
   const hasColorectal = evaluation.freeItems.some((i) => i.id === 'cancer-colorectal');
+
+  const uniqueAddons = Array.from(
+    new Set(
+      selectedAddons.filter((label) => !(hasStomach && label.includes('위 수면내시경')))
+    )
+  );
+  const addonSuffix =
+    uniqueAddons.length > 0
+      ? ` 추가로 ${uniqueAddons.join(', ')}의 비급여 비용과 당일 함께 진행 가능한지도 확인 부탁드립니다.`
+      : '';
+
+  if (activeNames.length === 0) {
+    if (!evaluation.isAdultEligible) {
+      return `안녕하세요, ${input.birthYear}년생인데요. 2027년 공단 국가검진 대상 전이라 필요한 기본 검사만 따로 예약할 수 있는지, 비용과 예약 가능 일정을 여쭤봐도 될까요?${addonSuffix}`;
+    }
+    return `안녕하세요, ${input.birthYear}년생 짝수년 출생이라 2027년 정기 국가검진 대상이 아닌데요. 혹시 전년도 미수검 이월 검진이나 필요한 단품 검사만 따로 예약 가능한지 여쭤봐도 될까요?${addonSuffix}`;
+  }
+
   const extraQuestionParts: string[] = [];
 
   if (hasStomach) {
@@ -551,7 +577,7 @@ export function buildPhoneScript(
   }
   extraQuestionParts.push('토요일 검진 가능 여부와 예약 일정');
 
-  return `안녕하세요, ${input.birthYear}년생입니다. 2027년 국가검진으로 ${activeNames.join(', ')}을 여기서 한 번에 받을 수 있는지, ${extraQuestionParts.join('·')}을 여쭤봐도 될까요?`;
+  return `안녕하세요, ${input.birthYear}년생입니다. 2027년 국가검진으로 ${activeNames.join(', ')}을 여기서 한 번에 받을 수 있는지, ${extraQuestionParts.join('·')}을 여쭤봐도 될까요?${addonSuffix}`;
 }
 
 function escapeIcsText(value: string): string {
@@ -570,7 +596,8 @@ export function buildIcsContent(
   evaluation: CheckupEvaluation,
   month = 3,
   /** 가족 일정이면 별명. 제목에 붙고, UID가 사람마다 달라 캘린더에서 서로 덮어쓰지 않는다. */
-  nickname = ''
+  nickname = '',
+  selectedAddons: readonly string[] = []
 ): string {
   const safeMonth = Math.min(12, Math.max(1, Math.trunc(month)));
   const mm = String(safeMonth).padStart(2, '0');
@@ -580,7 +607,7 @@ export function buildIcsContent(
   const freeList = evaluation.freeItems.map((i) => i.name).join(', ') || '없음';
   const extraList = evaluation.generalExtraItems.map((i) => i.name).join(', ');
   const copayList = evaluation.copay10Items.map((i) => i.name).join(', ') || '없음';
-  const script = buildPhoneScript(input, evaluation);
+  const script = buildPhoneScript(input, evaluation, selectedAddons);
 
   const descriptionLines = [
     `[2027년 검진 예약 확인 메모]`,

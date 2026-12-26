@@ -15,6 +15,13 @@ import {
 import { buildShareQuery, parseShareQuery } from '@/lib/compare';
 import type { PaidItemCount } from '@/lib/answers-data';
 import { ItemEvidence, type EvidenceBundle } from '@/components/ItemEvidence';
+import { AddonCostCalculator } from '@/components/AddonCostCalculator';
+import {
+  DEFAULT_HIRA_TIER,
+  DEFAULT_SELECTED_ADDON_IDS,
+  calculateAddonCostSummary,
+  type HiraTierKey,
+} from '@/lib/hira-nonpayment';
 
 const nameList = (items: { name: string }[]) =>
   items.map((item) => item.name).join(', ') || '없음';
@@ -75,6 +82,10 @@ export function CheckupChecker({
   const [yearBText, setYearBText] = useState<string>('1961');
   const [sexB, setSexB] = useState<Sex>('female');
   const [shareMessage, setShareMessage] = useState<string>('');
+  const [hiraTier, setHiraTier] = useState<HiraTierKey>(DEFAULT_HIRA_TIER);
+  const [selectedAddonIds, setSelectedAddonIds] = useState<Set<string>>(
+    () => new Set(DEFAULT_SELECTED_ADDON_IDS)
+  );
 
   const isYearValid =
     /^\d{4}$/.test(birthYearText) &&
@@ -112,24 +123,46 @@ export function CheckupChecker({
       .filter((item) => idsB.has(item.id))
       .map((item) => item.name);
   }, [evaluation, evaluationB]);
+  const addonSummary = useMemo(
+    () => calculateAddonCostSummary(selectedAddonIds, hiraTier),
+    [selectedAddonIds, hiraTier]
+  );
   const phoneScript = useMemo(
-    () => buildPhoneScript(input, evaluation),
-    [input, evaluation]
+    () => buildPhoneScript(input, evaluation, addonSummary.phoneAddonLabels),
+    [input, evaluation, addonSummary.phoneAddonLabels]
   );
 
-  const highlightedPaidKeys = useMemo(() => {
+  function handleToggleAddon(id: string) {
+    setSelectedAddonIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+    setCopyMessage('');
+  }
+
+  function handleResetAddons() {
+    setSelectedAddonIds(new Set());
+    setCopyMessage('');
+  }
+
+  const highlightedAddonIds = useMemo(() => {
     const set = new Set<string>();
     if (evaluation.copay10Items.some((i) => i.id === 'cancer-stomach')) {
-      set.add('sleep-endoscopy');
+      set.add('sleep-gastro');
     }
     if (evaluation.freeItems.some((i) => i.id === 'cancer-colorectal')) {
-      set.add('colonoscopy-screening');
+      set.add('colonoscopy-exam');
     }
     if (evaluation.copay10Items.some((i) => i.id === 'cancer-breast')) {
-      set.add('ultrasound');
+      set.add('us-breast');
     }
     if (!evaluation.copay10Items.some((i) => i.id === 'cancer-lung')) {
-      set.add('low-dose-chest-ct');
+      set.add('low-dose-chest-ct-exam');
     }
     return set;
   }, [evaluation]);
@@ -237,7 +270,7 @@ export function CheckupChecker({
 
   function handleDownloadIcs() {
     saveIcsFile(
-      buildIcsContent(input, evaluation, icsMonth),
+      buildIcsContent(input, evaluation, icsMonth, '', addonSummary.phoneAddonLabels),
       `2027-checkup-${String(icsMonth).padStart(2, '0')}.ics`
     );
     setIcsMessage(
@@ -655,13 +688,32 @@ export function CheckupChecker({
             </article>
           </div>
 
-          {/* 4. 고시 판정 다음: 231편 vs 0편 막대 차트 */}
+          {/* 4. 심평원 2024년 실제 비급여 공개 통계 × GenRank 추천 추가 검사 예상 자비 */}
+          <AddonCostCalculator
+            tier={hiraTier}
+            onTierChange={setHiraTier}
+            selectedIds={selectedAddonIds}
+            onToggleItem={handleToggleAddon}
+            onResetSelection={handleResetAddons}
+            summary={addonSummary}
+            paidItemCounts={paidItemCounts}
+            paidItemLinks={paidItemLinks}
+            totalAnswers={totalAnswers}
+            genrankUrl={genrankUrl}
+            weekRangeLabel={weekRangeLabel}
+            highlightedAddonIds={highlightedAddonIds}
+          />
+
+          {/* 5. 고시 판정 다음: 231편 vs 0편 막대 차트 */}
           {afterResults}
 
-          {/* 5. 섹션별 단일 핵심 행동: 병원 전화 질문 복사 */}
+          {/* 6. 섹션별 단일 핵심 행동: 병원 전화 질문 복사 */}
           <section className="action-panel" aria-labelledby="phone-action-heading">
             <h2 id="phone-action-heading">병원 예약 전화할 때 이렇게 물어보세요</h2>
-            <p className="field-hint">지금 입력한 조건으로 브라우저에서만 만들어요.</p>
+            <p className="field-hint">
+              지금 입력한 조건과 위에서 고른 추가 검사({addonSummary.phoneAddonLabels.length}건)로
+              브라우저에서만 만들어요.
+            </p>
             <div className="script-box" aria-live="polite">
               {phoneScript}
             </div>
@@ -847,49 +899,6 @@ export function CheckupChecker({
               />
             </div>
           </details>
-
-          {/* 8. 추가 자비(비급여) 가능 항목 */}
-          <section className="paid-panel" aria-labelledby="paid-items-heading">
-            <h2 id="paid-items-heading">내 돈 낼 수 있는 추가 검사</h2>
-            <p className="field-hint">
-              AI 답 {totalAnswers}편에서 자주 권했지만 국가검진 표에 없는 항목이에요 (측정 주{' '}
-              {weekRangeLabel} ·{' '}
-              <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
-                GenRank 원문 ↗
-              </a>
-              ).
-            </p>
-
-            <div className="paid-grid">
-              {paidItemCounts.map((item) => {
-                const isHighlighted = highlightedPaidKeys.has(item.key);
-                return (
-                  <div
-                    key={item.key}
-                    className={`paid-item${isHighlighted ? ' highlight' : ''}`}
-                  >
-                    <div className="paid-item-head">
-                      <span className="paid-item-name">
-                        {item.label}
-                        {isHighlighted ? ' · 지금 확인' : ''}
-                      </span>
-                      <span className="paid-item-count">
-                        AI {item.count}/{totalAnswers}편 (단어 검사) ·{' '}
-                        <a
-                          href={paidItemLinks[item.key] ?? genrankUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          GenRank ↗
-                        </a>
-                      </span>
-                    </div>
-                    <p className="paid-item-why">{item.whyPaid}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
         </>
       )}
     </section>

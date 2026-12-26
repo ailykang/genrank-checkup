@@ -585,18 +585,24 @@ h3 {
 
 .chev {
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.16s ease;
-  margin-bottom: 2px;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 14px 14px;
+  mask-size: 14px 14px;
+  transform: rotate(0deg);
+  transition: transform 0.14s ease;
 }
 
 details[open] > summary .chev {
-  transform: rotate(225deg);
-  margin-bottom: -2px;
+  transform: rotate(180deg);
 }
 
 .form-extra-body {
@@ -1148,6 +1154,309 @@ details[open] > summary .chev {
   font-size: 0.83rem;
   font-weight: 600;
   color: var(--ink-secondary);
+}
+
+/* ── HIRA 비급여 실측 대조 · 선택한 추가 검사 예상 자비 카드 ── */
+.addon-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.addon-panel h2 {
+  margin-bottom: 4px;
+}
+
+.tier-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.tier-btn {
+  min-height: 40px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.tier-btn:hover {
+  color: var(--ink);
+}
+
+.tier-btn.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-pill);
+}
+
+.addon-summary-box {
+  margin-top: 12px;
+  padding: 14px 15px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.addon-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.addon-summary-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.addon-reset-btn {
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.addon-reset-btn:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.addon-total-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 8px 0 4px;
+}
+
+.addon-total-num {
+  font-size: clamp(1.42rem, 6vw, 1.82rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--paid-ink);
+}
+
+.addon-total-sub {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.addon-total-range {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.addon-total-empty {
+  margin: 8px 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.addon-excluded-notice {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--copay-bg);
+  border: 1px solid var(--copay-border);
+  color: var(--copay-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.48;
+}
+
+.addon-disclaimer {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.48;
+}
+
+.addon-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (min-width: 720px) {
+  .addon-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.addon-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  padding: 12px;
+  min-width: 0;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.addon-item.is-selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.addon-item.is-excluded {
+  background: var(--surface);
+  border-style: dashed;
+}
+
+.addon-item.is-excluded.is-selected {
+  background: var(--copay-bg);
+  border-color: var(--copay-border);
+}
+
+.addon-item.is-relevant {
+  border-color: var(--paid-border);
+}
+
+.addon-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.addon-check-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.addon-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.addon-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.addon-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.93rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.addon-tag-now {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--paid-bg);
+  color: var(--paid-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.addon-price-med {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--paid-ink);
+  white-space: nowrap;
+}
+
+.addon-price-excluded {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ineligible-bg);
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.addon-range {
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.addon-meta-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(25, 31, 40, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.addon-why {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.addon-genrank {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.addon-sub-details {
+  margin-top: 12px;
+}
+
+.addon-source-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.55;
 }
 
 /* ── Paid / Out-of-pocket list (360px 0px 넘침 보장) ── */

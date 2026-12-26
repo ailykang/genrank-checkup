@@ -1,0 +1,399 @@
+{
+  "source": {
+    "title": "2024년 비급여 진료비용 및 제증명수수료 통계(표)",
+    "org": "건강보험심사평가원 (HIRA)",
+    "approvalNo": "국가승인통계 제354006호",
+    "notice": "보건복지부 고시 제2023-274호 [별표1] (공개 623항목 중 비급여 진료비용 592항목)",
+    "reportPeriod": "2024년 4월 ~ 8월",
+    "publishedDate": "2024-08",
+    "snapshotExtractedAt": "2026-12-26",
+    "scopeRegion": "전국",
+    "scopeInstitutions": "전체 병·의원급 의료기관 71,773개 기관 (2024년 2월 말 요양기관 현황 기준)",
+    "definitions": {
+      "median": "항목별 전체 발생금액을 순서대로 나열했을 때 가장 중간에 위치하는 금액",
+      "min": "항목별 전체 발생금액 중 가장 낮은 금액",
+      "max": "항목별 전체 발생금액 중 가장 높은 금액",
+      "avg": "항목별 전체 발생금액을 합하여 제출한 건수로 나눈 금액"
+    },
+    "sourceUrl": "https://repository.hira.or.kr/handle/2019.oak/3423",
+    "fileUrl": "https://repository.hira.or.kr/bitstream/2019.oak/3423/2/2024%eb%85%84%20%eb%b9%84%ea%b8%89%ec%97%ac%20%ec%a7%84%eb%a3%8c%eb%b9%84%ec%9a%a9%20%eb%b0%8f%20%ec%a0%9c%ec%a6%9d%eb%aa%85%ec%88%98%ec%88%98%eb%a3%8c%20%ed%86%b5%ea%b3%84%28%ed%91%9c%29.xlsx",
+    "fileSha256": "809ce7d44b0342be2b7580498835543546e5f3675d628c5329c211666d9c78a1",
+    "openApiPortalUrl": "https://www.data.go.kr/data/15001700/openapi.do"
+  },
+  "tiers": [
+    {
+      "key": "clinic",
+      "label": "의원",
+      "institutionCount": 34795
+    },
+    {
+      "key": "hospital",
+      "label": "병원",
+      "institutionCount": 1365
+    },
+    {
+      "key": "general_hospital",
+      "label": "종합병원",
+      "institutionCount": 325
+    },
+    {
+      "key": "tertiary",
+      "label": "상급종합병원",
+      "institutionCount": 47
+    }
+  ],
+  "codes": [
+    {
+      "npayCd": "EA0020000",
+      "midCategory": "내시경, 천자 및 생검료",
+      "subCategory": "진정내시경 환자관리료",
+      "detailCategory": "Ⅱ",
+      "tiers": {
+        "clinic": {
+          "min": 5000,
+          "max": 200000,
+          "avg": 48261,
+          "median": 50000
+        },
+        "hospital": {
+          "min": 20000,
+          "max": 240000,
+          "avg": 52866,
+          "median": 50000
+        },
+        "general_hospital": {
+          "min": 30000,
+          "max": 210000,
+          "avg": 75241,
+          "median": 70000
+        },
+        "tertiary": {
+          "min": 60000,
+          "max": 288000,
+          "avg": 128853,
+          "median": 120000
+        }
+      }
+    },
+    {
+      "npayCd": "EA0030000",
+      "midCategory": "내시경, 천자 및 생검료",
+      "subCategory": "진정내시경 환자관리료",
+      "detailCategory": "Ⅲ",
+      "tiers": {
+        "clinic": {
+          "min": 10000,
+          "max": 500000,
+          "avg": 72567,
+          "median": 70000
+        },
+        "hospital": {
+          "min": 20000,
+          "max": 200000,
+          "avg": 74337,
+          "median": 70000
+        },
+        "general_hospital": {
+          "min": 30000,
+          "max": 300000,
+          "avg": 106684,
+          "median": 100000
+        },
+        "tertiary": {
+          "min": 70000,
+          "max": 372000,
+          "avg": 163186,
+          "median": 156000
+        }
+      }
+    },
+    {
+      "npayCd": "EB4410000",
+      "midCategory": "초음파 검사료(진단초음파)",
+      "subCategory": "복부-복부 초음파",
+      "detailCategory": "간·담낭·담도·비장·췌장-일반",
+      "tiers": {
+        "clinic": {
+          "min": 5000,
+          "max": 250000,
+          "avg": 69881,
+          "median": 70000
+        },
+        "hospital": {
+          "min": 30000,
+          "max": 200000,
+          "avg": 102066,
+          "median": 100000
+        },
+        "general_hospital": {
+          "min": 46400,
+          "max": 290000,
+          "avg": 140574,
+          "median": 130000
+        },
+        "tertiary": {
+          "min": 46400,
+          "max": 433000,
+          "avg": 201573,
+          "median": 212200
+        }
+      }
+    },
+    {
+      "npayCd": "EB4140000",
+      "midCategory": "초음파 검사료(진단초음파)",
+      "subCategory": "두경부-경부 초음파",
+      "detailCategory": "갑상선·부갑상선",
+      "tiers": {
+        "clinic": {
+          "min": 10000,
+          "max": 300000,
+          "avg": 49611,
+          "median": 50000
+        },
+        "hospital": {
+          "min": 10000,
+          "max": 1000000,
+          "avg": 79269,
+          "median": 80000
+        },
+        "general_hospital": {
+          "min": 21000,
+          "max": 310500,
+          "avg": 113969,
+          "median": 100000
+        },
+        "tertiary": {
+          "min": 50000,
+          "max": 262000,
+          "avg": 167721,
+          "median": 165300
+        }
+      }
+    },
+    {
+      "npayCd": "EB4210000",
+      "midCategory": "초음파 검사료(진단초음파)",
+      "subCategory": "흉부-유방·액와부 초음파",
+      "detailCategory": "일반",
+      "tiers": {
+        "clinic": {
+          "min": 15000,
+          "max": 320000,
+          "avg": 86781,
+          "median": 80000
+        },
+        "hospital": {
+          "min": 30000,
+          "max": 223000,
+          "avg": 100654,
+          "median": 100000
+        },
+        "general_hospital": {
+          "min": 20000,
+          "max": 363200,
+          "avg": 132285,
+          "median": 124010
+        },
+        "tertiary": {
+          "min": 54000,
+          "max": 330000,
+          "avg": 205410,
+          "median": 215500
+        }
+      }
+    },
+    {
+      "npayCd": "EB4550001",
+      "midCategory": "초음파 검사료(진단초음파)",
+      "subCategory": "복부-여성생식기 초음파",
+      "detailCategory": "일반",
+      "tiers": {
+        "clinic": {
+          "min": 10000,
+          "max": 500000,
+          "avg": 64964,
+          "median": 60000
+        },
+        "hospital": {
+          "min": 10000,
+          "max": 200000,
+          "avg": 69638,
+          "median": 70000
+        },
+        "general_hospital": {
+          "min": 10000,
+          "max": 268000,
+          "avg": 98241,
+          "median": 90820
+        },
+        "tertiary": {
+          "min": 40000,
+          "max": 479970,
+          "avg": 161417,
+          "median": 161880
+        }
+      }
+    },
+    {
+      "npayCd": "EB4820000",
+      "midCategory": "초음파 검사료(진단초음파)",
+      "subCategory": "혈관-두개외 혈관 도플러 초음파",
+      "detailCategory": "경동맥",
+      "tiers": {
+        "clinic": {
+          "min": 10000,
+          "max": 350000,
+          "avg": 54822,
+          "median": 50000
+        },
+        "hospital": {
+          "min": 20000,
+          "max": 350000,
+          "avg": 114684,
+          "median": 100000
+        },
+        "general_hospital": {
+          "min": 40000,
+          "max": 338300,
+          "avg": 137198,
+          "median": 128000
+        },
+        "tertiary": {
+          "min": 50000,
+          "max": 433000,
+          "avg": 187754,
+          "median": 184000
+        }
+      }
+    },
+    {
+      "npayCd": "EB4320000",
+      "midCategory": "초음파 검사료(진단초음파)",
+      "subCategory": "심장-경흉부 심초음파",
+      "detailCategory": "일반",
+      "tiers": {
+        "clinic": {
+          "min": 20000,
+          "max": 500000,
+          "avg": 108330,
+          "median": 100000
+        },
+        "hospital": {
+          "min": 50000,
+          "max": 303000,
+          "avg": 166293,
+          "median": 150000
+        },
+        "general_hospital": {
+          "min": 60000,
+          "max": 409170,
+          "avg": 206045,
+          "median": 200000
+        },
+        "tertiary": {
+          "min": 138130,
+          "max": 389000,
+          "avg": 266542,
+          "median": 268535
+        }
+      }
+    },
+    {
+      "npayCd": "HE1010001",
+      "midCategory": "자기공명영상진단료(MRI-기본검사)",
+      "subCategory": "뇌",
+      "detailCategory": "일반",
+      "tiers": {
+        "clinic": {
+          "min": 100000,
+          "max": 636000,
+          "avg": 370187,
+          "median": 380000
+        },
+        "hospital": {
+          "min": 250000,
+          "max": 700000,
+          "avg": 441082,
+          "median": 450000
+        },
+        "general_hospital": {
+          "min": 298900,
+          "max": 1000000,
+          "avg": 537185,
+          "median": 520000
+        },
+        "tertiary": {
+          "min": 435720,
+          "max": 965000,
+          "avg": 755299,
+          "median": 770000
+        }
+      }
+    },
+    {
+      "npayCd": "HE1350001",
+      "midCategory": "자기공명영상진단료(MRI-기본검사)",
+      "subCategory": "혈관-뇌혈관",
+      "detailCategory": "일반",
+      "tiers": {
+        "clinic": {
+          "min": 100000,
+          "max": 680000,
+          "avg": 341670,
+          "median": 350000
+        },
+        "hospital": {
+          "min": 100000,
+          "max": 770000,
+          "avg": 425332,
+          "median": 450000
+        },
+        "general_hospital": {
+          "min": 150000,
+          "max": 875100,
+          "avg": 510830,
+          "median": 500000
+        },
+        "tertiary": {
+          "min": 436000,
+          "max": 980000,
+          "avg": 683353,
+          "median": 689745
+        }
+      }
+    },
+    {
+      "npayCd": "D37300000",
+      "midCategory": "검체 검사료",
+      "subCategory": "항뮬러관호르몬[정밀면역검사]",
+      "detailCategory": "",
+      "tiers": {
+        "clinic": {
+          "min": 20000,
+          "max": 150000,
+          "avg": 70777,
+          "median": 70000
+        },
+        "hospital": {
+          "min": 41290,
+          "max": 110000,
+          "avg": 73716,
+          "median": 70000
+        },
+        "general_hospital": {
+          "min": 42370,
+          "max": 170038,
+          "avg": 77151,
+          "median": 74130
+        },
+        "tertiary": {
+          "min": 23331,
+          "max": 180000,
+          "avg": 92038,
+          "median": 90000
+        }
+      }
+    }
+  ]
+}

@@ -125,8 +125,37 @@ export default function MethodologyPage() {
         </ul>
       </section>
 
+      <section className="panel" aria-labelledby="hira-method-heading">
+        <h2 id="hira-method-heading">4. 건강보험심사평가원 비급여 진료비용 매핑과 한계</h2>
+        <ul>
+          <li>
+            <strong>공식 출처와 기준:</strong> 건강보험심사평가원 「2024년 비급여 진료비용 및
+            제증명수수료 통계(표)」(국가승인통계 제354006호, 보건복지부 고시 제2023-274호 별표1,
+            2024년 4~8월 보고 · 2024년 8월 공표, 전국 전체 병·의원 71,773개 기관) 원본 통계표에서
+            종별(의원·병원·종합병원·상급종합병원) 최저·최고·평균·중간금액을 그대로 추출한 스냅샷(
+            <code>data/hira-nonpayment-2024.json</code>)을 사용합니다.
+          </li>
+          <li>
+            <strong>집계 정의:</strong> 중간금액은 항목별 전체 발생금액을 오름차순으로 나열했을
+            때 한가운데(50%)에 위치하는 금액이며, 최저·최고금액은 해당 종별 의료기관이 제출한
+            최소·최대 금액입니다. 서로 다른 종별을 임의로 가중평균하거나 추정하지 않습니다.
+          </li>
+          <li>
+            <strong>합산 제외 원칙 (0원 취급 금지):</strong> 대장내시경 검사 자체 비용(공개 항목은
+            진정 환자관리료 Ⅲ <code>EA0030000</code>뿐이며 검사비와 불일치), 관상동맥 CT·운동부하
+            심전도, PET-CT, 저선량 흉부 CT, 일반 검진 종양표지자·암유전자 패널은 2024년 HIRA 공개
+            623항목과 1:1 일치하지 않으므로 0원으로 취급하지 않고 예상 자비 합산에서 제외합니다.
+          </li>
+          <li>
+            <strong>예시 추정 고지:</strong> 화면에 표시되는 합계는 사용자가 선택한 공개 매칭
+            항목의 종별 중간금액 단순 합산 예시이며, 실제 병원 청구액·패키지 할인·진정 약제비·의학적
+            필요 여부와 다릅니다.
+          </li>
+        </ul>
+      </section>
+
       <section className="panel" aria-labelledby="privacy-heading">
-        <h2 id="privacy-heading">4. 개인정보·기록을 남기지 않는 설계</h2>
+        <h2 id="privacy-heading">5. 개인정보·기록을 남기지 않는 설계</h2>
         <ul>
           <li>데이터베이스, 로그인, 방문자 추적·분석 도구를 쓰지 않습니다.</li>
           <li>
