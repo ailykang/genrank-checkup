@@ -16,6 +16,7 @@ import { buildShareQuery, parseShareQuery } from '@/lib/compare';
 import type { PaidItemCount } from '@/lib/answers-data';
 import { ItemEvidence, type EvidenceBundle } from '@/components/ItemEvidence';
 import { AddonCostCalculator } from '@/components/AddonCostCalculator';
+import type { HiraLiveReadiness } from '@/lib/hira-api';
 import {
   DEFAULT_HIRA_TIER,
   DEFAULT_SELECTED_ADDON_IDS,
@@ -33,6 +34,7 @@ interface CheckupCheckerProps {
   weekRangeLabel: string;
   paidItemLinks: Record<string, string>;
   evidence: EvidenceBundle;
+  hiraReadiness: HiraLiveReadiness;
   afterResults?: ReactNode;
 }
 
@@ -66,6 +68,7 @@ export function CheckupChecker({
   weekRangeLabel,
   paidItemLinks,
   evidence,
+  hiraReadiness,
   afterResults,
 }: CheckupCheckerProps) {
   const [birthYear, setBirthYear] = useState<number>(1977);
@@ -688,8 +691,9 @@ export function CheckupChecker({
             </article>
           </div>
 
-          {/* 4. 심평원 2024년 실제 비급여 공개 통계 × GenRank 추천 추가 검사 예상 자비 */}
+          {/* 4. 심평원 비급여 API 연동 준비 × GenRank 추천 추가 검사 확인 질문 */}
           <AddonCostCalculator
+            readiness={hiraReadiness}
             tier={hiraTier}
             onTierChange={setHiraTier}
             selectedIds={selectedAddonIds}

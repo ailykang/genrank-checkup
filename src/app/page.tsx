@@ -5,6 +5,7 @@ import { ContrastChart } from '@/components/ContrastChart';
 import { JsonLd } from '@/components/JsonLd';
 import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
 import { getGenrankLive } from '@/lib/genrank-api';
+import { getHiraApiReadiness } from '@/lib/hira-api';
 import type { EvidenceBundle } from '@/components/ItemEvidence';
 import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
 import { AGE_GROUPS, CONFIRMED_METRICS } from '@/lib/checkup-rules';
@@ -25,6 +26,7 @@ const GENRANK_HOME = 'https://www.genrank.com';
 
 export default async function HomePage() {
   const live = await getGenrankLive();
+  const hiraReadiness = getHiraApiReadiness();
   const answersData = loadAnswersDataset();
   const institutionsData = loadInstitutionsDataset();
 
@@ -79,6 +81,7 @@ export default async function HomePage() {
         weekRangeLabel={CONFIRMED_METRICS.weekRangeLabel}
         paidItemLinks={paidItemLinks}
         evidence={evidence}
+        hiraReadiness={hiraReadiness}
         afterResults={<ContrastChart />}
       />
 
