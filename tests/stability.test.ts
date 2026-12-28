@@ -59,6 +59,12 @@ describe('안정성 안내와 GenRank 링크 (소스 기준 확인)', () => {
     }
   });
 
+  it('홈 헤더에서 GenRank 출처의 명시적 인접 리터럴과 관찰 범위를 노출한다', () => {
+    const home=read('src/app/page.tsx');const head=home.slice(home.indexOf('<header className='),home.indexOf('</header>'));
+    assert.ok(head.includes('>출처: GenRank.com</a>'));assert.ok(head.includes('국가검진 언급 없음'));assert.ok(head.includes('단어 검사'));
+    assert.ok(head.includes('live.statusLabel'));
+  });
+
   it('첫 결과 요약 카드에 전화 질문 바로 복사·보기 CTA가 있고 전화 섹션에 1:1 추가 검사 목록이 있다', () => {
     const checker = read('src/components/CheckupChecker.tsx');
     const heroIdx = checker.indexOf('className="result-hero-card"');

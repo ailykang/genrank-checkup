@@ -10,6 +10,7 @@ export function EligibilityAudit() {
   const semantic=loadSemanticReview();
   return <section id="genrank-audit" style={{scrollMarginTop:76}} className="panel section-gap" aria-labelledby="audit-title">
     <h2 id="audit-title">AI 답 {audit.answerCount}편, 검진 대상 안내를 어떻게 검토했나요?</h2>
+    <p>GenRank 답변은 검진센터 추천의 관찰 자료입니다. 출생연도·성별에 따른 실제 대상 판정은 별도의 공식 기준을 적용합니다. <Link href="/sources">공식 검진 기준 확인</Link></p>
     <p className="field-hint">질문 {audit.questions.length}개 · 실제 관측 {audit.observedWeeks.length}주 · 고유 본문 {audit.distinctTextCount}편</p>
     <p><strong>‘2027’ 문자열 후보 {audit.candidates.length}편 중 {audit.reviewedCount}편 문맥 확인.</strong> {semantic ? "6개 AI 검토자가 전체 본문을 분담해 읽었습니다." : "전체 본문 검토 기록의 유효성을 확인하지 못했습니다."}</p>
     <p className="field-hint">1차 자동 스크리닝: 전체 {screen.length}편 · 시간 표현 후보 {temporal.length}편 · 지도 URL 제외 {screen.filter(r=>r.urlLiteral).length}편. 이후 전체 본문 검토를 별도 수행했습니다.</p>
