@@ -12,13 +12,13 @@ git clone https://github.com/ailykang/genrank-checkup.git && cd genrank-checkup
 npm install
 
 # 2단계: 자동 검증 (테스트 · 타입체크 · 프로덕션 빌드)
-npm test           # 52건 (단어 검사·판정 경계값·API 폴백·항목별 대조·HIRA 연동 준비)
+npm test           # 단어 검사·판정 경계값·API 폴백·항목별 대조·공식 HIRA 지역 통계
 npm run typecheck  # TypeScript 정적 검사
-npm run build      # 약 55쪽·OG 이미지 정적 생성
+npm run build      # 97개 정적 페이지 및 OG 이미지 생성 검증
 
 # 3단계: 로컬 실행 (환경변수 없이도 저장본으로 폴백 동작)
 echo "GENRANK_API_KEY=grk_..." > .env.local   # 선택: https://www.genrank.com/api-key 발급 (미설정 시 FALLBACK)
-# echo "HIRA_API_KEY=..." >> .env.local       # 선택: data.go.kr/15001700 발급 후 npm run sync:hira
+# 선택: 별도 승인된 HIRA 환경 파일로 python scripts/sync-hira-regional.py PATH_TO_ENV_FILE
 npm run dev        # http://127.0.0.1:3218
 ```
 
@@ -31,18 +31,22 @@ npm run dev        # http://127.0.0.1:3218
 
 키는 서버 환경변수로만 받으며 소스·클라이언트 번들·응답 JSON에 들어가지 않습니다.
 
-## 390×844 · 375×812 · 360×780 실화면 캡처 2장 (전 해상도 가로 넘침 0px 측정)
+## 실화면 캡처 (360/375/390/430/1440 화면 가로 넘침 0px 및 전화·ICS 선택 일치 확인)
 
 | 1. 첫 화면: 출생연도·성별 입력과 0원·10% 요약 | 2. GenRank 실측 대조 · 추가 비용 확인 질문 · 전화 복사 |
 |---|---|
-| ![첫 화면: 출생연도·성별 입력과 0원·10% 요약](docs/screenshots/mobile-390-home.png) | ![판정 카드 내 GenRank 대조와 추가 검사 확인 질문](docs/screenshots/mobile-390-result.png) |
+| ![첫 화면: 출생연도·성별 입력과 0원·10% 요약](docs/screenshots/first-fold-390.png) | ![판정 카드 내 GenRank 대조와 추가 검사 확인 질문](docs/screenshots/hira-region-390.png) |
 
 디자인 토큰(`src/app/globals.css`): 글꼴 Pretendard Variable 16px/행간 1.58 · 글자 `#191f28` · 단일 브랜드 포인트 블루 `#1b64da` · 밝은 배경 `#f2f4f6` · 흰색 라운드 카드 `#ffffff`(모서리 20px) · 경고 숫자 `#c92a2a` · 터치 영역 44~48px 이상. 상단 55px 단일 앱 바(모바일 접이식 메뉴), 상세 조건·가족 비교·AI 근거는 접기(`<details>`)로 정리해 `390×844`/`375×812`/`360×780` 첫 화면에서 출생연도·성별 입력과 0원·10% 핵심 결과가 바로 보입니다. 화면 순서: **입력 → 핵심 요약·고시 판정×GenRank 대조 카드 → 막대 차트 → 전화 질문·`.ics` 일정·공단 1577-1000 전화**.
+
+![GenRank 질문별 검증 근거](docs/screenshots/audit-390.png)
+
+**검증 상태:** 231편 자동 시간 표현 스크리닝, 넓은 후보 9편 문맥 검토 및 지도 URL 1편 제외. 의미 전수 판정은 완료되지 않았습니다. 로컬 빌드는 키 없는 FALLBACK 저장본, 공식 API 연결은 런타임 환경 설정에 따라 별도 표시합니다.
 
 ## 한눈에 보기
 
 - **판정**: 출생연도·성별(과 체크 2개)로 2027년 국가건강검진을 ① 0원 ② 10% ③ 대상 아님으로 가르고, 병원 전화용 한 줄 질문과 `.ics` 일정을 만듭니다.
-- **심평원 비급여 API 연동 준비**: GenRank AI 답 231편이 자주 권하는 비급여 추가 검사의 심평원 공식 항목 코드(`EA0020000`·`EB4410000`·`HE1010001` 등 10종) 매핑과 공공데이터포털 Open API(`data.go.kr/15001700`, `scripts/sync-hira.ts`, `src/lib/hira-api.ts`) 연동을 준비했습니다. `HIRA_API_KEY` 발급 및 최신 공식 응답 검증 전에는 미검증 비용 숫자를 화면에 표시하지 않으며, 사용자가 고른 추가 검사는 병원 예약 전화 질문 문구에 자동 반영됩니다. 비공개·검사 종류 불일치 5종(대장내시경 검사 자체 비용·관상동맥 CT·PET-CT·저선량 흉부 CT·종양표지자/암유전자)은 0원 취급하지 않고 합산에서 제외합니다.
+- **공식 심평원 지역 통계 검증 완료**: 2026-12-28 시도별 API HTTP 200/resultCode 00, 714건 전체 응답 중 검사 코드 10종 매칭. 전국·인천 중간값(최저~최고) 통계 비교. 개별 예상 비용·합계는 표시하지 않으며, 미확인/종류 불일치는 병원 문의로 유지합니다. 공식 검증 스냅샷 `data/hira-regional-verified.json` 및 재현 스크립트 `scripts/sync-hira-regional.py`. 종별·타 지역 통계는 미확인.
 - **고시 × GenRank 결합**: 판정 카드(일반검진·위·대장·유방·자궁경부·간·폐)마다 그 검사를 다룬 GenRank 질문(예: 위·대장 → "수면 내시경 잘하는 센터", 유방·자궁경부 → "여성 건강검진", 60세 이상은 "부모님 모시고 가기 좋은 센터" 추가)의 **최신 측정 주 답**에서 ‘그 검사를 권한 답 / 국가검진·10%를 말한 답 / 누락 / 센터 TOP 3’를 세어 같은 카드 안에 보여 줍니다(`src/lib/item-evidence.ts`, 단어 검사). 센터 이름·원문 질문 링크·측정 주가 함께 나옵니다.
 - **왜 만들었나요**: GenRank 건강검진 질문 11개의 AI 답 231편 중 2027 문자열 후보 3편 · 후보 문맥 검토 완료, 전체 의미 판정은 검증 중입니다(건수를 센 방법은 `/methodology`).
 - **나와 가족 비교**: `+ 부모님·배우자 함께 비교`로 두 사람의 2027년 결과를 나란히 보고, 출생연도·성별이 담긴 링크(`?a=1987f&b=1961f`)로 공유합니다. 링크에는 체크 2개가 담기지 않습니다.
@@ -56,7 +60,7 @@ CSS는 Tailwind 없이 `src/app/globals.css` 하나입니다.
 
 | 영역 | 390px 기본 | 넓은 화면 |
 |---|---|---|
-| 입력 폼 `.form-grid` | 한 줄에 한 칸 | `min-width: 680px` 2열 |
+| 입력 폼 `.form-grid` | 출생연도·성별 2열 | `min-width: 680px` 2열 |
 | 결과 3분류 `.buckets-grid` | 세로 쌓기 | `min-width: 780px` 2열 |
 | 결과 바로 실행 `.quick-actions` | 버튼 전체 폭(48px 이상) | `min-width: 680px` 한 줄 |
 | 판정 카드 실측 대조 `.evidence` | 카드 안 세로 쌓기, 긴 질문명은 줄바꿈 | 같음 |
@@ -113,7 +117,7 @@ GenRank에 수집된 건강검진 질문 11개·고유 AI 답 231편(`2026-09-27
 ## 6. 환경변수
 
 - `GENRANK_API_KEY`(서버 전용): 있으면 GenRank API를 실시간 조회하고, 없으면 저장본 기준으로 동작합니다.
-- `HIRA_API_KEY`(또는 `DATA_GO_KR_SERVICE_KEY`, 서버 전용 · 선택): 공공데이터포털 `15001700` 무료 인증키 발급 후 `npm run sync:hira`로 최신 심평원 비급여 수치를 동기화합니다. 미설정·미검증 상태에서는 미검증 비용 숫자를 노출하지 않습니다.
+- `HIRA_API_KEY`(또는 `DATA_GO_KR_SERVICE_KEY`, 서버 전용 · 선택): 공공데이터포털 `15001700` 무료 인증키는 서버에서만 사용합니다. 검증된 스냅샷은 키 없이 사용할 수 있습니다. 갱신은 `python scripts/sync-hira-regional.py PATH_TO_ENV_FILE`로 수행합니다. 검증되지 않은 값은 노출하지 않습니다.
 - `NEXT_PUBLIC_SITE_URL`(선택): 사이트맵·canonical 주소.
 - 저장본 수동 갱신: `GENRANK_API_KEY=grk_… npm run sync:genrank`
 

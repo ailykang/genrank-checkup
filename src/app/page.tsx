@@ -73,7 +73,7 @@ export default async function HomePage() {
       <header className="hero hero-compact">
         <h1>2027년 내 국가검진 확인</h1>
         <p className="lead">출생연도·성별만 고르면 0원·10% 항목이 바로 나와요.</p>
-        <a href="#genrank-audit" className="source-link">GenRank AI 답 231편 검토 근거 보기 ↗</a>
+        <p className="evidence-strip"><a href="#genrank-audit">GenRank 231편 · 11질문 · 5주 검증 근거 ↗</a><br/><span>시간 후보 9편 문맥 확인 · 전체 의미 검증 중</span><br/><span>심평원 공식 714건 중 10종 · 전국/인천 통계(12.28)</span><br/><span>최신 주: {live.source === "live" ? "LIVE · GenRank API" : "저장본 FALLBACK"} · {live.latestWeek}</span></p>
       </header>
 
       <CheckupChecker

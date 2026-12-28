@@ -2315,3 +2315,6 @@ details[open] > summary .chev {
   .checkup-workspace .hero-cta-row { margin-top:8px; }
   .checkup-workspace .hero-cta-btn { padding:8px 6px; font-size:.83rem; }
 }
+
+.evidence-strip { margin:6px 0 0; color:var(--ink-secondary); font-size:.78rem; line-height:1.45; }
+.evidence-strip a { font-weight:700; }
