@@ -2285,3 +2285,33 @@ details[open] > summary .chev {
     scroll-behavior: auto !important;
   }
 }
+
+/* First-fold action layout: compact spacing, consistent touch targets. */
+.checkup-workspace .form-extra-summary { min-height:44px; }
+.checkup-workspace .hero-cta-btn { white-space:normal; text-align:center; }
+.checkup-workspace .next-action-hint { margin:8px 0 0; }
+.checkup-workspace #addon-cost-section,
+.checkup-workspace #phone-action-section,
+.checkup-workspace .bucket-title { scroll-margin-top:76px; }
+@media (max-width: 679px) {
+  .site-main { padding-top:12px; }
+  .hero-compact { margin-bottom:10px; }
+  .hero-compact .lead { font-size:.87rem; }
+  .checkup-workspace .checker-form { padding:12px 14px; margin-bottom:10px; }
+  .checkup-workspace .form-grid { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:8px; align-items:end; }
+  .checkup-workspace .field-group { gap:4px; }
+  .checkup-workspace .field-label-row { flex-wrap:wrap; gap:2px; }
+  .checkup-workspace .age-pill { white-space:normal; font-size:.72rem; }
+  .checkup-workspace .year-row { grid-template-columns:44px minmax(0,1fr) 44px; padding:2px; gap:1px; }
+  .checkup-workspace .year-step-btn { min-width:44px; min-height:44px; font-size:1.1rem; }
+  .checkup-workspace .year-input { font-size:1.15rem; padding:0; }
+  .checkup-workspace .sex-options { margin-top:4px; padding:2px; gap:2px; }
+  .checkup-workspace .sex-option { padding:4px; font-size:.85rem; }
+  .checkup-workspace .form-extra-details { margin-top:8px; padding-top:4px; }
+  .checkup-workspace .result-hero-card { padding:14px; margin-bottom:10px; }
+  .checkup-workspace .result-hero-headline { margin-bottom:8px; }
+  .checkup-workspace .kpi-tile { padding:8px 6px; min-height:44px; }
+  .checkup-workspace .kpi-num { font-size:1.25rem; }
+  .checkup-workspace .hero-cta-row { margin-top:8px; }
+  .checkup-workspace .hero-cta-btn { padding:8px 6px; font-size:.83rem; }
+}

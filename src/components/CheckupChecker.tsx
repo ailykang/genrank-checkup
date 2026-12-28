@@ -164,7 +164,7 @@ export function CheckupChecker({
 
   function scrollAndFocusSection(el: HTMLElement | null) {
     if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     el.focus({ preventScroll: true });
   }
 
@@ -350,7 +350,7 @@ export function CheckupChecker({
   const eligibleTotal = evaluation.freeItems.length + evaluation.copay10Items.length;
 
   return (
-    <section aria-label="2027년 검진 대상 판별기">
+    <section className="checkup-workspace" aria-label="2027년 검진 대상 판별기">
       {/* 1. 최소 입력 카드: 출생연도 4자리 + 성별 2개만 상시 노출 */}
       <div className="checker-form">
         <div className="form-grid">
@@ -388,6 +388,7 @@ export function CheckupChecker({
                 onChange={(e) => handleYearInputChange(e.target.value)}
                 onBlur={handleYearBlur}
                 aria-describedby="birth-year-hint"
+                aria-invalid={!isYearValid}
               />
               <button
                 type="button"
@@ -541,6 +542,7 @@ export function CheckupChecker({
               </a>
             </div>
 
+            <p className="field-hint next-action-hint">2026년 12월 확인 기준 · 최종 대상과 비용은 공단·병원 확인</p>
             <div className="hero-cta-row">
               <button
                 type="button"
@@ -557,7 +559,7 @@ export function CheckupChecker({
                   handleJumpToPhoneScript();
                 }}
               >
-                전화 질문 보기
+                전화 질문 보기 ({selectedAddonItems.length}건)
               </a>
             </div>
             {heroCopyMessage && (
