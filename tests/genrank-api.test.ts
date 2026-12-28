@@ -53,7 +53,7 @@ describe('GenRank API 런타임 호출과 저장본 폴백', () => {
     });
     assert.equal(called, false);
     assert.equal(data.status, 'snapshot-no-key');
-    assert.equal(data.statusLabel, 'FALLBACK');
+    assert.equal(data.statusLabel, '저장본 · 실시간 미연결');
     assert.equal(data.source, 'fallback');
     assert.equal(data.latencyMs, 0, '호출하지 않았으므로 지연 시간은 0');
     assert.equal(data.latestWeek, '2026-12-20');
@@ -115,7 +115,7 @@ describe('GenRank API 런타임 호출과 저장본 폴백', () => {
       const data = await fetchGenrankLive({ slugs, snapshot, apiKey: KEY, fetchImpl, timeoutMs: 50 });
       assert.equal(data.status, status, name);
       assert.match(data.message, message, name);
-      assert.equal(data.statusLabel, 'FALLBACK', name);
+      assert.equal(data.statusLabel, data.status === 'snapshot-empty' ? '저장본 · 실시간 응답 없음' : '저장본 · 실시간 오류', name);
       assert.equal(data.source, 'fallback', name);
       assert.equal(data.latestWeek, '2026-12-20', `${name}: 저장본 주를 보여 준다`);
       assert.ok(data.totals.answers > 0, `${name}: 저장본 답을 보여 준다`);

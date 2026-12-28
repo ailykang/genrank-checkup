@@ -46,6 +46,7 @@ export default async function HomePage() {
   );
   const evidence: EvidenceBundle = {
     source: live.source,
+    status: live.status,
     statusLabel: live.statusLabel,
     questions: Object.fromEntries(
       live.questions.map((q) => [
@@ -75,7 +76,7 @@ export default async function HomePage() {
       <header className="hero hero-compact">
         <h1>2027년 내 국가검진 확인</h1>
         <p className="lead">출생연도·성별만 고르면 0원·10% 항목이 바로 나와요.</p>
-        <p className="evidence-strip"><a href="#genrank-audit">GenRank 231편 · 11질문 · 5주 검증 근거 ↗</a><br/><span>{semantic ? `전체 검토: 미충족 ${semantic.counts.NOT} · 불명확 ${semantic.counts.AMBIGUOUS} · 확인된 충족 ${semantic.counts.QUALIFIES}편` : "시간 후보 9편 문맥 확인 · 전체 의미 검증 중"}</span><br/><span>관측 주별 표본 3/80/64/36/48편 · 2026-09-27~12-20</span><br/><span>심평원 공식 714건 중 10종 · 전국/인천 통계(2026-12-28)</span><br/><span>최신 주: {live.source === "live" ? "LIVE · GenRank API" : "저장본 FALLBACK"} · {live.latestWeek}</span></p>
+        <p className="evidence-strip"><a href="#genrank-audit">GenRank 231편 · 11질문 · 5주 검증 근거 ↗</a><br/><span>{semantic ? `전체 검토: 미충족 ${semantic.counts.NOT} · 불명확 ${semantic.counts.AMBIGUOUS} · 확인된 충족 ${semantic.counts.QUALIFIES}편` : "시간 후보 9편 문맥 확인 · 전체 의미 검증 중"}</span><br/><span>관측 주별 표본 3/80/64/36/48편 · 2026-09-27~12-20</span><br/><span>심평원 공식 714건 중 10종 · 전국/인천 통계(2026-12-28)</span><br/><span>표시 자료: {live.statusLabel} · {live.latestWeek}</span></p>
       </header>
 
       <CheckupChecker

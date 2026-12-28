@@ -14,7 +14,7 @@ describe('안정성 안내와 GenRank 링크 (소스 기준 확인)', () => {
   });
 
   it('로딩 화면이 느린 응답을 상태 문구로 알린다', () => {
-    const src = read('src/app/loading.tsx');
+    const src = read('src/components/RouteLoadingNotice.tsx');
     assert.ok(src.includes('role="status"'));
     assert.ok(src.includes('응답이 늦어지면'));
   });

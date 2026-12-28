@@ -26,7 +26,7 @@ npm run dev        # http://127.0.0.1:3218
 
 | 경로 | 쓰는 곳 | 갱신 |
 |---|---|---|
-| `GET /api/v2/questions/results?slugs=<질문 11개>&language=ko` (`Authorization: Bearer $GENRANK_API_KEY`) | `src/lib/genrank-api.ts` `fetchGenrankLive()` → 홈 판정 카드의 GenRank 실측 대조, 최신 측정 주, `/questions/[slug]`, `/api/genrank-live` | ISR 1시간. 키 없음·8초 초과·오류·빈 결과면 저장본 `data/questions.raw.json`으로 폴백하고 배지 `LIVE · GenRank API` / `FALLBACK`로 숨기지 않고 표시 |
+| `GET /api/v2/questions/results?slugs=<질문 11개>&language=ko` (`Authorization: Bearer $GENRANK_API_KEY`) | `src/lib/genrank-api.ts` `fetchGenrankLive()` → 홈 판정 카드의 GenRank 실측 대조, 최신 측정 주, `/questions/[slug]`, `/api/genrank-live` | ISR 1시간. 키 없음·8초 초과·오류·빈 결과면 저장본 `data/questions.raw.json`으로 폴백하고 배지 `LIVE · GenRank API` / `저장본 · 실시간 미연결/오류/응답 없음`으로 원인을 구분 표시 (기계 상태 fallback 유지) |
 | `GET /api/v2/questions/{slug}/results?language=ko&week=YYYY-MM-DD` | `scripts/sync-genrank.ts`, 지난 13주 답 수집 → `data/answers.json` | 매주 월요일 09:00(KST) GitHub Actions |
 
 키는 서버 환경변수로만 받으며 소스·클라이언트 번들·응답 JSON에 들어가지 않습니다.
@@ -131,7 +131,7 @@ GenRank에 수집된 건강검진 질문 11개·고유 AI 답 231편(`2026-09-27
 ## 8. 안정성
 
 - 검진기관 검색 결과가 비면 안내 문구와 `검색·필터 모두 지우기` 버튼이 나옵니다.
-- 화면 오류는 `error.tsx`가 안내와 `다시 시도`·`홈으로` 버튼을 보여 주고, 느린 응답은 `loading.tsx`가 상태 문구로 알립니다.
+- 화면 오류는 `error.tsx`가 안내와 `다시 시도`·`홈으로` 버튼을 보여 주고, 루트 정적 HTML은 별도 로딩 경계 없이 실제 내용을 바로 렌더링하며 오류 화면은 재시도 기능을 제공합니다.
 - GenRank API 오류·429·시간 초과·빈 결과는 예외 없이 저장본으로 폴백합니다(`tests/genrank-api.test.ts`).
 
 ## 9. 공유 카드와 정기 점검

@@ -10,6 +10,7 @@ import {
 /** 서버가 GenRank API(또는 저장본) 응답에서 만든 질문별 통계. 판정 카드가 그대로 읽는다. */
 export interface EvidenceBundle {
   source: 'live' | 'fallback';
+  status?: 'live' | 'snapshot-no-key' | 'snapshot-error' | 'snapshot-empty';
   statusLabel: string;
   questions: Record<
     string,
@@ -55,7 +56,7 @@ export function ItemEvidence({ itemId, itemName, bucket, age, bundle }: ItemEvid
       </summary>
       <div className="evidence" role="group" aria-label={`${itemName} GenRank 실측 대조`}>
         <p className="evidence-head">
-          <span className={`badge ${bundle.source === 'live' ? 'badge-ok' : 'badge-warn'}`}>
+          <span className={`badge ${bundle.source === 'live' ? 'badge-ok' : bundle.status === 'snapshot-no-key' ? '' : 'badge-warn'}`}>
             {bundle.statusLabel}
           </span>
           <span>측정 주 {weeks.join(', ')}</span>

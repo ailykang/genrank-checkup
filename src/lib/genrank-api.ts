@@ -62,7 +62,7 @@ export interface GenrankLiveData {
   status: GenrankDataStatus;
   /** 출처: GenRank API 응답이면 live, 저장본이면 fallback */
   source: 'live' | 'fallback';
-  /** 화면 배지 문구: `LIVE · GenRank API` / `FALLBACK` (이유는 message) */
+  /** 화면 배지는 live / 저장본의 원인을 구분한다 (기계 상태는 source·status, 상세 이유는 message) */
   statusLabel: string;
   /** GenRank API 호출에 걸린 시간(ms). 호출하지 않은 폴백(키 없음)은 0 */
   latencyMs: number;
@@ -138,9 +138,9 @@ export function summarizeBulkResults(raw: BulkResultsResponse): {
 
 const STATUS_LABEL: Record<GenrankDataStatus, string> = {
   live: 'LIVE · GenRank API',
-  'snapshot-no-key': 'FALLBACK',
-  'snapshot-error': 'FALLBACK',
-  'snapshot-empty': 'FALLBACK',
+  'snapshot-no-key': '저장본 · 실시간 미연결',
+  'snapshot-error': '저장본 · 실시간 오류',
+  'snapshot-empty': '저장본 · 실시간 응답 없음',
 };
 
 function toLiveData(

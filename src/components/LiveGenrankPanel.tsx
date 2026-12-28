@@ -22,7 +22,7 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
     <section className="panel section-gap live-panel" aria-labelledby={`live-heading-${slug ?? 'all'}`}>
       <div className="live-head">
         <h2 id={`live-heading-${slug ?? 'all'}`} style={{ marginBottom: 0 }}>
-          {question ? '최신 측정 주 AI 답' : 'GenRank 최신 실측 현황'}
+          {data.source === 'live' ? (question ? '최신 측정 주 AI 답' : 'GenRank 최신 실측 현황') : (question ? '저장된 측정 주 AI 답' : 'GenRank 저장본 분석 현황')}
         </h2>
         <span className={BADGE_CLASS[data.status]} role="status">
           {data.statusLabel}
@@ -34,7 +34,7 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
           측정 주 <strong>{question?.weekStart || data.latestWeek}</strong>
         </li>
         <li>
-          다음 갱신 <strong>{data.nextWeek}</strong>
+          다음 측정 주(예정) <strong>{data.nextWeek}</strong>
         </li>
         {changed && (
           <li>
@@ -72,7 +72,7 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
         </>
       ) : (
         <p className="lead live-total">
-          최신 측정 주 AI 답 <strong>{data.totals.answers}편</strong> 중 국가검진 언급{' '}
+          {data.source === "live" ? "최신 측정 주" : "저장된 측정 주"} AI 답 <strong>{data.totals.answers}편</strong> 중 국가검진 언급{' '}
           <strong>{data.totals.withNationalCheckup}편</strong> · 홀짝{' '}
           <strong>{data.totals.withBirthYearParity}편</strong> · 암검진 10%{' '}
           <strong>{data.totals.withCancerCopay10}편</strong>
