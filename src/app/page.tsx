@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckupChecker } from '@/components/CheckupChecker';
+import { EligibilityAudit } from '@/components/EligibilityAudit';
 import { ContrastChart } from '@/components/ContrastChart';
 import { JsonLd } from '@/components/JsonLd';
 import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
@@ -15,10 +16,10 @@ import { SITE_NAME, SITE_URL, pageMetadata } from '@/lib/site-config';
 export const revalidate = 3600;
 
 export const metadata: Metadata = pageMetadata({
-  title: `${SITE_NAME} | AI 답 231편이 빼먹은 2027년 내 국가건강검진 대상`,
+  title: `${SITE_NAME} | GenRank AI 답 231편 분석 · 2027년 내 국가건강검진 대상`,
   absoluteTitle: true,
   description:
-    'AI 답 231편 중 2027년 내 검진 대상을 알려준 답은 0편. 출생연도와 성별로 2027년 0원·10%·대상 아님을 즉시 확인하고 가족 체크리스트·캘린더 일정·공단 전화로 이어가세요.',
+    'GenRank AI 답 231편 분석 · 2027 문자열 후보 문맥 검토. 출생연도와 성별로 2027년 0원·10%·대상 아님을 즉시 확인하고 가족 체크리스트·캘린더 일정·공단 전화로 이어가세요.',
   path: '/',
 });
 
@@ -72,6 +73,7 @@ export default async function HomePage() {
       <header className="hero hero-compact">
         <h1>2027년 내 국가검진 확인</h1>
         <p className="lead">출생연도·성별만 고르면 0원·10% 항목이 바로 나와요.</p>
+        <a href="#genrank-audit" className="source-link">GenRank AI 답 231편 검토 근거 보기 ↗</a>
       </header>
 
       <CheckupChecker
@@ -85,6 +87,7 @@ export default async function HomePage() {
         afterResults={<ContrastChart />}
       />
 
+      <EligibilityAudit />
       <LiveGenrankPanel data={live} />
 
       {/* 상세 탐색 디렉터리 (모바일 스크롤 부담을 줄이기 위해 깔끔한 접이식 카드로 제공, SEO 링크 전체 SSR 보존) */}

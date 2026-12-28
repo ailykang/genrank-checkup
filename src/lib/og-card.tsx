@@ -28,7 +28,7 @@ export interface OgCardContent {
 
 const clip = (text: string, max: number) => ([...text].length > max ? `${[...text].slice(0, max - 1).join('')}…` : text);
 
-// 1200×630 공유 카드. 파일을 따로 두지 않고 빌드 때 만든다. content 가 없으면 홈 카드(231편 대 0편)다.
+// 1200×630 공유 카드. 파일을 따로 두지 않고 빌드 때 만든다. content 가 없으면 홈 카드(231편 검토)다.
 export async function renderOgCard(content?: OgCardContent) {
   if (content) return renderCustomCard(content);
   const [bold, extra] = await Promise.all([
@@ -64,18 +64,18 @@ export async function renderOgCard(content?: OgCardContent) {
             AI 답 {M.uniqueAnswerCount}편 중
           </div>
           <div style={{ display: 'flex', fontSize: 46, fontWeight: 700, color: '#e6efec' }}>
-            2027년 내 검진 대상을 알려준 답은
+            검진 대상 안내 근거 검토
           </div>
           <div
             style={{
               display: 'flex',
-              fontSize: 240,
+              fontSize: 130,
               lineHeight: 1,
               fontWeight: 800,
               color: '#ff7a66',
             }}
           >
-            {M.toldMy2027EligibilityCount}편
+            검증 중
           </div>
         </div>
 

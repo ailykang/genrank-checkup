@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'AI 답 231편 중 2027년 내 검진 대상을 알려준 답은 0편. 출생연도와 성별을 고르면 2027년 0원·10%·대상 아님을 바로 가르고 병원 예약 전화 질문과 일정(.ics)을 만듭니다.',
+    'GenRank AI 답 231편 분석 · 2027 문자열 후보 문맥 검토. 출생연도와 성별을 고르면 2027년 0원·10%·대상 아님을 바로 가르고 병원 예약 전화 질문과 일정(.ics)을 만듭니다.',
   alternates: {
     canonical: '/',
   },

@@ -1,11 +1,11 @@
 import Link from 'next/link';
+import { loadEligibilityAudit } from '@/lib/eligibility-audit';
 import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
 import { CONFIRMED_METRICS as M } from '@/lib/checkup-rules';
 
 const RED = '#c92a2a';
 
 const ROWS = [
-  { key: 'told', label: '2027년 내 검진 대상을 알려준 답', count: M.toldMy2027EligibilityCount },
   { key: 'no-national', label: '국가·공단·일반검진 말이 없는 답', count: M.withoutNationalCheckupCount },
   { key: 'parity', label: '출생연도 짝·홀수를 말한 답', count: M.birthYearParityMentionCount },
   { key: 'copay', label: '암검진 본인부담 10%를 말한 답', count: M.cancerCopayTenPercentCount },
@@ -16,10 +16,10 @@ type RowKey = (typeof ROWS)[number]['key'];
 // 막대 길이는 전체 답 대비 비율 그대로다. 0편은 막대 대신 빨간 점선 칸으로 보여 준다.
 export function ContrastChart() {
   const questions = loadAnswersDataset().questions;
+  const audit = loadEligibilityAudit();
   const most = (pick: (q: QuestionSummary) => number) =>
     questions.reduce((best, q) => (pick(q) > pick(best) ? q : best), questions[0]);
   const source: Record<RowKey, QuestionSummary> = {
-    told: questions.find((q) => q.slug === 'health-checkup-best-general') ?? questions[0],
     'no-national': most((q) => q.withoutNationalCheckup),
     parity: most((q) => q.withBirthYearParity),
     copay: most((q) => q.withCancerCopay10),
@@ -36,14 +36,15 @@ export function ContrastChart() {
           vs
         </span>
         <div>
-          <span className="versus-num versus-zero">{M.toldMy2027EligibilityCount}편</span>
-          <span className="versus-label">2027년 내 대상 안내</span>
+          <span className="versus-num versus-zero">{audit.candidates.length}편</span>
+          <span className="versus-label">2027 문자열 후보</span>
         </div>
       </div>
 
+      <p className="field-hint">전체 답변의 대상 안내 의미 판정은 검증 중입니다. <a href="#genrank-audit">검증 근거 보기</a></p>
       <ul style={{ listStyle: 'none', margin: '16px 0 0', padding: 0, display: 'grid', gap: 14 }}>
         {ROWS.map((row) => {
-          const isZero = row.count === 0;
+          const isZero = Number(row.count) === 0;
           const percent = (row.count / M.uniqueAnswerCount) * 100;
           return (
             <li key={row.key}>

@@ -42,11 +42,12 @@ describe('나와 가족 비교 링크', () => {
 });
 
 describe('대비 차트·공유 카드·정기 점검 (소스 기준 확인)', () => {
-  it('차트가 확정 수치를 그대로 쓰고 0편을 빨간 점선으로 강조한다', () => {
+  it('차트가 기존 통계와 문자열 후보 검토를 구분한다', () => {
     const src = read('src/components/ContrastChart.tsx');
     assert.ok(src.includes('CONFIRMED_METRICS'));
     assert.ok(src.includes('dashed'));
-    assert.equal(CONFIRMED_METRICS.toldMy2027EligibilityCount, 0);
+    assert.ok(src.includes('audit.candidates.length'));
+    assert.ok(src.includes('의미 판정은 검증 중'));
     assert.equal(CONFIRMED_METRICS.uniqueAnswerCount, 231);
     assert.ok(read('src/app/page.tsx').includes('<ContrastChart />'));
   });

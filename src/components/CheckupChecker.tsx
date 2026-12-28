@@ -781,7 +781,7 @@ export function CheckupChecker({
             highlightedAddonIds={highlightedAddonIds}
           />
 
-          {/* 5. 고시 판정 다음: 231편 vs 0편 막대 차트 */}
+          {/* 5. 고시 판정 다음: AI 답 근거 막대 차트 */}
           {afterResults}
 
           {/* 6. 섹션별 단일 핵심 행동: 병원 전화 질문 복사 (선택된 추가 검사 1:1 반영) */}

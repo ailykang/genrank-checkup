@@ -73,6 +73,9 @@ export default function MethodologyPage() {
         </ul>
       </section>
 
+      <section className="panel" aria-label="대상 안내 판정 검증">
+        <h2>2027 문자열 후보와 의미 판정의 차이</h2><p>본문 문자열 후보의 검토 기록과 전체 의미 판정은 구분합니다. 전체 본문에 대한 의미 판정은 검증 중입니다.</p><Link href="/#genrank-audit">질문 11개 및 후보 제외 근거 보기</Link>
+      </section>
       <section className="panel" aria-labelledby="word-scan-heading">
         <h2 id="word-scan-heading">2. 단어 검사 방식과 한계</h2>
         <p className="lead" style={{ marginBottom: 12 }}>

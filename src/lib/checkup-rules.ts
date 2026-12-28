@@ -66,14 +66,13 @@ export const GENERAL_COMMON_TESTS = [
 ] as const;
 
 export const CONFIRMED_METRICS = {
-  headlineQuote: 'AI 답 231편 중 2027년 내 검진 대상을 알려준 답은 0편',
+  headlineQuote: 'GenRank AI 답 231편 분석 · 2027 문자열 후보 문맥 검토',
   questionCount: 11,
   uniqueAnswerCount: 231,
   weekRangeLabel: '2026-09-27~2026-12-20',
   withoutNationalCheckupCount: 95,
   birthYearParityMentionCount: 5,
   cancerCopayTenPercentCount: 2,
-  toldMy2027EligibilityCount: 0,
 } as const;
 
 export const OFFICIAL_SOURCES = [
