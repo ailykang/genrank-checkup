@@ -75,7 +75,7 @@ export async function renderOgCard(content?: OgCardContent) {
               color: '#ff7a66',
             }}
           >
-            검증 중
+            근거 검토
           </div>
         </div>
 

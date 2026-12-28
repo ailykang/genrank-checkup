@@ -74,7 +74,7 @@ export default function MethodologyPage() {
       </section>
 
       <section className="panel" aria-label="대상 안내 판정 검증">
-        <h2>2027 문자열 후보와 의미 판정의 차이</h2><p>본문 문자열 후보의 검토 기록과 전체 의미 판정은 구분합니다. 전체 본문에 대한 의미 판정은 검증 중입니다.</p><Link href="/#genrank-audit">질문 11개 및 후보 제외 근거 보기</Link>
+        <h2>2027 문자열 후보와 의미 판정의 차이</h2><p>본문 문자열 후보와 전체 의미 판정은 구분합니다. 6개 AI 검토자가 전체 본문을 분담해 읽고 원문 해시와 검토 기록을 대조합니다. 불명확한 사례를 제외하지 않고 별도로 표시합니다.</p><Link href="/#genrank-audit">질문 11개 및 후보 제외 근거 보기</Link>
       </section>
       <section className="panel" aria-labelledby="word-scan-heading">
         <h2 id="word-scan-heading">2. 단어 검사 방식과 한계</h2>

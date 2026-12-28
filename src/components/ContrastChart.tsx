@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { loadEligibilityAudit } from '@/lib/eligibility-audit';
+import { loadSemanticReview } from '@/lib/semantic-review';
 import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
 import { CONFIRMED_METRICS as M } from '@/lib/checkup-rules';
 
@@ -17,6 +18,7 @@ type RowKey = (typeof ROWS)[number]['key'];
 export function ContrastChart() {
   const questions = loadAnswersDataset().questions;
   const audit = loadEligibilityAudit();
+  const semantic=loadSemanticReview();
   const most = (pick: (q: QuestionSummary) => number) =>
     questions.reduce((best, q) => (pick(q) > pick(best) ? q : best), questions[0]);
   const source: Record<RowKey, QuestionSummary> = {
@@ -41,7 +43,7 @@ export function ContrastChart() {
         </div>
       </div>
 
-      <p className="field-hint">전체 답변의 대상 안내 의미 판정은 검증 중입니다. <a href="#genrank-audit">검증 근거 보기</a></p>
+      <p className="field-hint">{semantic ? `전체 본문 AI 검토: 미충족 ${semantic.counts.NOT}편 · 불명확 ${semantic.counts.AMBIGUOUS}편 · 확인된 충족 ${semantic.counts.QUALIFIES}편.` : "전체 답변의 대상 안내 의미 판정은 검증 중입니다."} <a href="#genrank-audit">검증 근거 보기</a></p>
       <ul style={{ listStyle: 'none', margin: '16px 0 0', padding: 0, display: 'grid', gap: 14 }}>
         {ROWS.map((row) => {
           const isZero = Number(row.count) === 0;

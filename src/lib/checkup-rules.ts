@@ -66,7 +66,7 @@ export const GENERAL_COMMON_TESTS = [
 ] as const;
 
 export const CONFIRMED_METRICS = {
-  headlineQuote: 'GenRank AI 답 231편 분석 · 2027 문자열 후보 문맥 검토',
+  headlineQuote: 'GenRank AI 답 231편 분석 · 2027년 대상 안내 근거 검토',
   questionCount: 11,
   uniqueAnswerCount: 231,
   weekRangeLabel: '2026-09-27~2026-12-20',
