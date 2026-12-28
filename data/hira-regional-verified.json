@@ -1,0 +1,189 @@
+{
+  "source": {
+    "endpoint": "https://apis.data.go.kr/B551182/nonPaymentDamtInfoService/getNonPaymentItemSidoCdList",
+    "portalUrl": "https://www.data.go.kr/data/15001700/openapi.do",
+    "request": {
+      "pageNo": 1,
+      "numOfRows": 1000
+    },
+    "httpStatus": 200,
+    "resultCode": "00",
+    "returnedRows": 714,
+    "totalCount": 714,
+    "checkedAt": "2026-12-28T05:49:18.218780+00:00",
+    "responseSha256": "87b2e4e002b117995cdcf48835f822ea495d81b9f369cddbe9128a62ba912946",
+    "scope": "전국·인천 지역별 통계 (개별 청구금액 아님)"
+  },
+  "rows": [
+    {
+      "code": "D37300000",
+      "name": "검체검사료/항뮬러관호르몬 [정밀면역검사]",
+      "stdDate": "20261228",
+      "national": {
+        "min": 43720,
+        "max": 209000,
+        "avg": 79941,
+        "median": 75390
+      },
+      "incheon": {
+        "min": 58700,
+        "max": 128656,
+        "avg": 76587,
+        "median": 70000
+      }
+    },
+    {
+      "code": "EA0020000",
+      "name": "내시경, 천자 및 생검료 /진정내시경환자관리료 /Ⅱ",
+      "stdDate": "20261228",
+      "national": {
+        "min": 20000,
+        "max": 313000,
+        "avg": 69052,
+        "median": 60000
+      },
+      "incheon": {
+        "min": 50000,
+        "max": 144800,
+        "avg": 77266,
+        "median": 70000
+      }
+    },
+    {
+      "code": "EB4140000",
+      "name": "초음파검사료(진단초음파)/두경부-경부 초음파/갑상선·부갑상선",
+      "stdDate": "20261228",
+      "national": {
+        "min": 10000,
+        "max": 339000,
+        "avg": 103810,
+        "median": 90000
+      },
+      "incheon": {
+        "min": 30000,
+        "max": 259000,
+        "avg": 115302,
+        "median": 100000
+      }
+    },
+    {
+      "code": "EB4210000",
+      "name": "초음파검사료(진단초음파)/흉부-유방·액와부 초음파 /일반",
+      "stdDate": "20261228",
+      "national": {
+        "min": 20000,
+        "max": 330000,
+        "avg": 127056,
+        "median": 120000
+      },
+      "incheon": {
+        "min": 60000,
+        "max": 280000,
+        "avg": 141894,
+        "median": 120500
+      }
+    },
+    {
+      "code": "EB4320000",
+      "name": "초음파검사료(진단초음파)/심장-경흉부 심초음파/일반",
+      "stdDate": "20261228",
+      "national": {
+        "min": 50000,
+        "max": 428000,
+        "avg": 199804,
+        "median": 200000
+      },
+      "incheon": {
+        "min": 100000,
+        "max": 350000,
+        "avg": 223956,
+        "median": 210000
+      }
+    },
+    {
+      "code": "EB4410000",
+      "name": "초음파검사료(진단초음파)/복부-복부 초음파/간·담낭·담도·비장·췌장-일반",
+      "stdDate": "20261228",
+      "national": {
+        "min": 10000,
+        "max": 459000,
+        "avg": 133660,
+        "median": 120000
+      },
+      "incheon": {
+        "min": 50000,
+        "max": 268300,
+        "avg": 154313,
+        "median": 140000
+      }
+    },
+    {
+      "code": "EB4550001",
+      "name": "초음파검사료(진단초음파)/복부-여성생식기 초음파/일반",
+      "stdDate": "20261228",
+      "national": {
+        "min": 10000,
+        "max": 612000,
+        "avg": 102506,
+        "median": 90000
+      },
+      "incheon": {
+        "min": 27000,
+        "max": 259000,
+        "avg": 113843,
+        "median": 103000
+      }
+    },
+    {
+      "code": "EB4820000",
+      "name": "초음파검사료(진단초음파)/혈관-두개외 혈관 도플러 초음파/경동맥",
+      "stdDate": "20261228",
+      "national": {
+        "min": 20000,
+        "max": 464000,
+        "avg": 139034,
+        "median": 120000
+      },
+      "incheon": {
+        "min": 40000,
+        "max": 380000,
+        "avg": 153079,
+        "median": 150000
+      }
+    },
+    {
+      "code": "HE1010001",
+      "name": "자기공명영상진단료(MRI-기본검사)/뇌/일반",
+      "stdDate": "20261228",
+      "national": {
+        "min": 189035,
+        "max": 1407300,
+        "avg": 525937,
+        "median": 490000
+      },
+      "incheon": {
+        "min": 290000,
+        "max": 901900,
+        "avg": 506144,
+        "median": 470000
+      }
+    },
+    {
+      "code": "HE1350001",
+      "name": "자기공명영상진단료(MRI-기본검사)/혈관-뇌혈관/일반",
+      "stdDate": "20261228",
+      "national": {
+        "min": 100000,
+        "max": 1033900,
+        "avg": 495741,
+        "median": 480000
+      },
+      "incheon": {
+        "min": 250000,
+        "max": 888000,
+        "avg": 508091,
+        "median": 470000
+      }
+    }
+  ]
+}

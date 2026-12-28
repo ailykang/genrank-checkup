@@ -1,5 +1,6 @@
 'use client';
 
+import { HiraRegionalStats } from './HiraRegionalStats';
 import type { PaidItemCount } from '@/lib/answers-data';
 import type { HiraLiveReadiness } from '@/lib/hira-api';
 import {
@@ -219,8 +220,7 @@ export function AddonCostCalculator({
                 : '고려 중인 추가 검사를 고르면 병원 예약 전화 질문에 바로 담겨요.'}
             </p>
             <p className="addon-disclaimer" style={{ marginTop: 4 }}>
-              비용은 병원마다 다르고 공식 최신 금액 확인 전이라 숫자를 표시하지 않아요. 실제 비용과
-              필요 여부는 예약 병원에서 직접 확인하세요.
+              개인 예상 비용은 계산하지 않습니다. 아래 지역 통계를 참고하되 실제 비용과 필요 여부는 예약 병원에서 직접 확인하세요.
             </p>
           </>
         )}
@@ -237,6 +237,8 @@ export function AddonCostCalculator({
 
         {showPrices && <p className="addon-disclaimer">{HIRA_ESTIMATE_DISCLAIMER}</p>}
       </div>
+
+      <HiraRegionalStats selectedIds={selectedIds} />
 
       {/* 주요 항목 5종 (바로 토글) */}
       <div className="addon-list">{featuredMatched.map(renderItemRow)}</div>
@@ -284,8 +286,7 @@ export function AddonCostCalculator({
         </summary>
         <div className="addon-source-box">
           <p className="evidence-line">
-            <strong>현재 연동 상태:</strong> {readiness.statusLabel} (
-            <code>{readiness.status}</code> · 미검증 비용 숫자 비노출 원칙 적용 중)
+            <strong>현재 연동 상태:</strong> 전국·인천 지역 통계 공식 응답 검증 완료. 종별 통계는 {readiness.statusLabel} (<code>{readiness.status}</code>)
           </p>
           <p className="evidence-line">
             <strong>공식 연동 대상:</strong> 건강보험심사평가원{' '}
@@ -295,8 +296,7 @@ export function AddonCostCalculator({
             · 엔드포인트 <code>{readiness.endpointBase}</code>
           </p>
           <p className="evidence-line">
-            <strong>미검증 수치 비노출 원칙:</strong> 서버 환경변수 <code>HIRA_API_KEY</code> 연동
-            및 최신 공식 응답 검증 전에는 비용 숫자를 화면에 표시하지 않습니다. (항목 코드 매핑
+            <strong>미검증 수치 비노출 원칙:</strong> 서버 환경변수 <code>HIRA_API_KEY</code>는 공개하지 않습니다. 검증된 지역 통계만 표시하며 종별 합산은 하지 않습니다. (항목 코드 매핑
             기준:{' '}
             <a
               href={HIRA_SNAPSHOT.source.sourceUrl}
