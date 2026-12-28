@@ -24,6 +24,6 @@ export function HiraRegionalStats({selectedIds}:{selectedIds:ReadonlySet<string>
       })}
     </ul> : <p className="field-hint">아래에서 항목을 선택하면 해당 지역의 공개 통계를 비교할 수 있어요.</p>}
     <p className="field-hint">{HIRA_REGIONAL_DISCLAIMER}</p>
-    <a href={source.portalUrl} target="_blank" rel="noopener noreferrer">심평원 공식 출처 ↗</a>
+    <a href={source.portalUrl} target="_blank" rel="noopener noreferrer">심평원 공식 출처 ↗</a><details><summary>공식 검증 메타데이터</summary><p className="field-hint">getNonPaymentItemSidoCdList · stdDate={HIRA_REGIONAL_SNAPSHOT.rows[0].stdDate} · HTTP {source.httpStatus} / resultCode {source.resultCode}. 응답 전체 {source.totalCount}건 중 {source.returnedRows}건 수신.</p></details>
   </section>;
 }

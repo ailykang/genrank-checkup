@@ -130,7 +130,7 @@ export default function MethodologyPage() {
 
       <section className="panel" aria-labelledby="hira-method-heading">
         <h2 id="hira-method-heading">4. 건강보험심사평가원 비급여 진료비용 매핑과 한계</h2>
-        <p>2026-12-28 기준 공식 시도별 Open API 응답 714건을 확인하고, 대상 코드 10종의 전국·인천 중간값 및 최저~최고 통계를 제공합니다. 개별 비용 추정 또는 지역값 합산은 하지 않습니다. <a href="https://www.data.go.kr/data/15001700/openapi.do">공식 API 출처</a></p>
+        <p>2026-12-28 기준 공식 시도별 Open API(getNonPaymentItemSidoCdList, stdDate=20261228) 응답 714건을 확인하고, 대상 코드 10종의 전국·인천 중간값 및 최저~최고 통계를 제공합니다. 개별 비용 추정 또는 지역값 합산은 하지 않습니다. <a href="https://www.data.go.kr/data/15001700/openapi.do">공식 API 출처</a></p>
         <ul>
           <li>
             <strong>공식 출처와 기준:</strong> 건강보험심사평가원 「2024년 비급여 진료비용 및

@@ -23,7 +23,7 @@ export function screenTemporalAnswers(raw:RawAnswerTuple[]) {
     const temporal=TEMPORAL.test(cleaned);
     const urlLiteral=!temporal && text.includes('2027') && !cleaned.includes('2027');
     const manual=(temporal||urlLiteral)?reviewed[hash]:undefined;
-    return {hash,slug,week,temporal,urlLiteral,year2027:cleaned.includes('2027'),nhisMention:/(국가|공단)[^.\n]{0,8}(검진|암)|(건강보험|국민건강)[^.\n]{0,12}검진|일반\s?(건강\s?)?검진/.test(cleaned),personalCondition:/(출생\s*연도|홀수|짝수|\d{2}\s*세|비사무직|사무직|고위험군|직장가입|대상자)/.test(cleaned),reason:manual?.reason ?? (temporal||urlLiteral?'시간 관련 후보 문맥 검토 필요':'지정된 시간 표현 미검출; 의미 판정 미완료'),classification:manual?.kind ?? (temporal||urlLiteral?'REVIEW_REQUIRED':'NO_TEMPORAL_MATCH'),semanticStatus:'not_full_reviewed' as const};
+    return {hash,slug,week,temporal,urlLiteral,year2027:cleaned.includes('2027'),nhisMention:/(국가|공단)[^.\n]{0,8}(검진|암)|(건강보험|국민건강)[^.\n]{0,12}검진|일반\s?(건강\s?)?검진/.test(cleaned),personalCondition:/(출생\s*연도|홀수|짝수|\d{2}\s*세|비사무직|사무직|고위험군|직장가입|대상자)/.test(cleaned),reason:manual?.reason ?? (temporal||urlLiteral?'시간 관련 후보 문맥 검토 필요':'지정된 시간 표현 미검출; 1차 자동 검사 기준'),classification:manual?.kind ?? (temporal||urlLiteral?'REVIEW_REQUIRED':'NO_TEMPORAL_MATCH'),semanticStatus:'not_full_reviewed' as const};
   });
 }
 export function loadTemporalScreen(dataDir=path.join(process.cwd(),'data')) {
