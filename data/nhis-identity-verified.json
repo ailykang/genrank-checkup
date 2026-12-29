@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-30T07:16:00+09:00",
+  "timePrecision": "minute-range; connection verified 07:16–07:20 KST",
+  "source": "국민건강보험공단 검진기관 찾기 조회",
+  "sourceUrl": "https://www.data.go.kr/data/15154419/openapi.do",
+  "operation": "getHmcList / getRegnHmcList",
+  "resultCode": "00",
+  "scope": "기관명·지역·주소·전화·기관번호만, 지정항목 및 후처리 미확인",
+  "records": [
+    {"name":"비에비스나무병원","id":"11206462","cityCode":"11","districtCode":"680","address":"서울특별시 강남구 논현로 627 유현빌딩 지하2,1~9,11층 (논현동)","phone":"1577-7502","kind":"병원","question":"health-checkup-best-endoscopy","week":"2026-11-29"},
+    {"name":"강남베드로병원","id":"11101407","cityCode":"11","districtCode":"680","address":"서울특별시 강남구 남부순환로 2649 베드로병원 (도곡동)","phone":"1544-7522","kind":"종합병원","question":"health-screening-centers-offer-comprehensive-checkups-good-prices-ko","week":"2026-11-29"}
+  ]
+}
