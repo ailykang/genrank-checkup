@@ -1,0 +1,54 @@
+{
+  "date": "2025-10-31",
+  "sourceUrl": "https://www.data.go.kr/data/15156506/fileData.do",
+  "records": [
+    {
+      "name": "전남대학교병원",
+      "region": "광주광역시 동구",
+      "kind": "종합병원",
+      "rowNumber": "12899",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-12-20"
+    },
+    {
+      "name": "연제일신병원",
+      "region": "부산광역시 연제구",
+      "kind": "병원",
+      "rowNumber": "7575",
+      "question": "health-checkup-best-women-checkup",
+      "week": "2026-10-25"
+    },
+    {
+      "name": "서울척병원",
+      "region": "서울특별시 성북구",
+      "kind": "병원",
+      "rowNumber": "628",
+      "question": "health-checkup-best-general",
+      "week": "2026-10-25"
+    },
+    {
+      "name": "대림성모병원",
+      "region": "서울특별시 영등포구",
+      "kind": "종합병원",
+      "rowNumber": "4",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-10-25"
+    },
+    {
+      "name": "서울적십자병원",
+      "region": "서울특별시 종로구",
+      "kind": "종합병원",
+      "rowNumber": "2842",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-10-25"
+    },
+    {
+      "name": "중앙대학교병원",
+      "region": "서울특별시 동작구",
+      "kind": "종합병원",
+      "rowNumber": "4545",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-10-25"
+    }
+  ]
+}
