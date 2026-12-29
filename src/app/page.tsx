@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ReceiptReview } from '@/components/ReceiptReview';
 import { CheckupChecker } from '@/components/CheckupChecker';
 import { EligibilityAudit } from '@/components/EligibilityAudit';
 import {loadSemanticReview} from '@/lib/semantic-review';
@@ -73,8 +74,10 @@ export default async function HomePage() {
     <>
       <JsonLd data={jsonLd} />
 
+      <ReceiptReview data={live} />
+      <details className="legacy-checkup"><summary>전체 국가검진 대상·근거·기관 검색 보기</summary>
       <header className="hero hero-compact">
-        <h1>2027년 내 국가검진 확인</h1>
+        <h2>2027년 내 국가검진 확인</h2>
         <p className="lead">병원 추천만 보고 유료 검진부터 예약하기 전에, 내 국가검진 대상과 추가 비용 질문을 확인하세요.</p>
         <a className="source-link genrank-main-attribution" href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">출처: GenRank.com</a>
         <p className="evidence-strip"><a href="#genrank-audit">GenRank 231편 · 11질문 · 5주 검증 근거 ↗</a><br/><span>{semantic ? `전체 검토: 미충족 ${semantic.counts.NOT} · 불명확 ${semantic.counts.AMBIGUOUS} · 확인된 충족 ${semantic.counts.QUALIFIES}편` : "시간 후보 9편 문맥 확인 · 전체 의미 검증 중"}</span><br/><span>관측 주별 표본 3/80/64/36/48편 · 2026-09-27~12-20</span><br/><span>국가검진 언급 없음 {answersData.withoutNationalCheckup}/{answersData.totalAnswers}편(단어 검사)</span><br/><span>심평원 공식 714건 중 10종 · 전국/인천 통계(2026-12-28)</span><br/><span>표시 자료: {live.statusLabel} · {live.latestWeek}</span></p>
@@ -181,6 +184,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+      </details>
       </details>
     </>
   );

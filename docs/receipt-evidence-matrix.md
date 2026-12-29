@@ -1,0 +1,14 @@
+# Local receipt prototype evidence matrix
+This matrix maps observable functionality to the eight reported broad judging dimensions; the official condition-by-condition ballot is not in this repository, so this is not a reconstructed vote or official score.
+| Area | Evidence | Limit |
+|---|---|---|
+| Data use | src/lib/genrank-api.ts summarizeBulkResults; src/lib/receipt.ts literal line matching | Local uses actual saved 2026-12-20 API answer, marked fallback; no live key |
+| Novelty | ReceiptReview first click turns actual answer names into tailored questions | Does not decide medical necessity |
+| Insight | Eligibility candidate + HIRA published regional median; data/eligibility-semantic-review.json | Explicit 95/231 word scan and 230 NOT/1 ambiguous semantic audit |
+| Practicality | ReceiptReview editable profile, question copy, manual amount sum, aftercare verification | No confirmed hospital-specific convenience; user check only |
+| Revisit | browser-only saved model ID/question/week and exact item changes | New week required, no demonstrated historical model-level comparison yet |
+| Design/accessibility | receipt-360-start.png, receipt-390-start.png, receipt-1440-start.png and corresponding result screenshots | Native controls, primary touch height 50 px; measured no overflow |
+| Stability | npm test 66/66, webpack 97/97, local UI 200 | Production candidate not deployed |
+| API | /api/genrank-live existing endpoint; src/lib/genrank-api.ts current response fields | Public production previous commit live verified; local fallback truthful |
+Baseline screenshots: previous worktree docs/screenshots/first-fold-360.png, first-fold-390.png and first-fold-1440.png are earlier captured baseline artifacts (not newly captured).
+Default sample: actual GenRank 2026-12-20 Gemini 3.5 Flash-Lite response to 가성비 좋은 종합 건강검진센터는?; six mentioned labels (general, blood, stomach, colon, brain MRI, sedation); alternative Haiku two labels (general, heart). User-entered amounts only; HIRA source code matches are candidate procedure references not personal fees.

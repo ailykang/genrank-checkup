@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {extractReceiptItems,type ReceiptItem} from './receipt';
 import path from 'node:path';
 import {
   hasBirthYearParityMention,
@@ -6,7 +7,7 @@ import {
   hasNationalCheckupMention,
   makeCleanExcerpt,
 } from './answers-data';
-import { buildItemStats, type EvidenceItemId, type ItemStat } from './item-evidence';
+import { extractCenters, buildItemStats, type EvidenceItemId, type ItemStat } from './item-evidence';
 
 /** GenRank.com 공식 API v2 (https://www.genrank.com/api/v2/docs.md) */
 export const GENRANK_API_BASE = 'https://www.genrank.com/api/v2';
@@ -39,6 +40,9 @@ export interface BulkResultsResponse {
 }
 
 export interface LiveAnswer {
+  modelId: string;
+  receiptItems: ReceiptItem[];
+  receiptCenters: string[];
   modelName: string;
   measuredAt: string;
   excerpt: string;
@@ -121,6 +125,9 @@ export function summarizeBulkResults(raw: BulkResultsResponse): {
       weekStart,
       genrankUrl: genrankQuestionUrl(slug),
       answers: okResponses.map((r) => ({
+        modelId: r.model_id ?? "",
+        receiptCenters: extractCenters(r.response_text ?? "").slice(0,8),
+        receiptItems: extractReceiptItems(r.response_text ?? ""),
         modelName: nameById.get(r.model_id ?? '') || r.model_id || '모델 미상',
         measuredAt: r.measured_at ?? '',
         excerpt: makeCleanExcerpt(r.response_text ?? '', 160),
