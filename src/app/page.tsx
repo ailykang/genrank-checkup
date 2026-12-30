@@ -70,7 +70,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={jsonLd} />
 
-      <ReceiptReview data={live} />
+      <ReceiptReview data={live} archive={answersData.questions.map(q=>({slug:q.slug,title:q.title,genrankUrl:q.genrankUrl,weeks:q.weeks,totalAnswers:q.totalAnswers,contribution:`서류 ${q.aftercareCounts.docs} · 결과 수령 ${q.aftercareCounts.results} · 보험청구 ${q.aftercareCounts.claim}`,counts:q.aftercareCounts}))} />
       <details className="legacy-checkup"><summary>전체 국가검진 대상·근거·기관 검색 보기</summary>
       <header className="hero hero-compact">
         <h2>2027년 내 국가검진 확인</h2>

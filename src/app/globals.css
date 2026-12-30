@@ -2339,3 +2339,13 @@ details[open] > summary .chev {
 .receipt-next-action{background:#eaf2ff;color:#183d70;border-left:3px solid #185cc7}
 .receipt-saved{background:#f7f8f9}.receipt-saved .btn-secondary{margin:4px 6px 0 0}
 .receipt-action-finding a{font-size:13px}.receipt-eyebrow a{font-size:13px}
+
+.aftercare-gap{margin:16px 0;padding:14px;border:1px solid #c9d8e8;background:#f8fafc;border-radius:10px}
+.aftercare-kicker{font-size:13px;letter-spacing:.04em;color:#35597d;font-weight:650}
+.aftercare-gap h3,.aftercare-compare h3{margin:6px 0;font-size:18px;line-height:1.35}
+.aftercare-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+.aftercare-tiles>div{padding:9px 6px;background:#e8eff9;border-radius:6px;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center}
+.aftercare-tiles b{font-size:29px;line-height:1;color:#153d6b}.aftercare-tiles b small{font-size:13px;font-weight:500}
+.aftercare-tiles span{font-size:12px;line-height:1.4;color:#334d69}.aftercare-gap p{font-size:13px;line-height:1.55}
+.aftercare-gap ul{font-size:15px;padding-left:20px;line-height:1.6}.aftercare-gap li+li{margin-top:5px}
+.aftercare-compare{margin-top:18px;padding-top:12px;border-top:1px solid #cbd8e4}.aftercare-compare-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.aftercare-compare-grid article{padding:10px;background:#f5f7fa;border-radius:8px;min-width:0;overflow-wrap:anywhere}.aftercare-compare-grid article p{font-size:13px;margin:5px 0}.aftercare-status{margin:8px 0;padding:8px;background:#f3f6f9}

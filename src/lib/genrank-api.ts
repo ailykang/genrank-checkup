@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {extractAftercareMention,type AftercareField} from './aftercare';
 import {extractReceiptItems,type ReceiptItem} from './receipt';
 import path from 'node:path';
 import {
@@ -43,6 +44,7 @@ export interface LiveAnswer {
   modelId: string;
   receiptItems: ReceiptItem[];
   receiptCenters: string[];
+  aftercareMentions: AftercareField[];
   modelName: string;
   measuredAt: string;
   excerpt: string;
@@ -126,6 +128,7 @@ export function summarizeBulkResults(raw: BulkResultsResponse): {
       genrankUrl: genrankQuestionUrl(slug),
       answers: okResponses.map((r) => ({
         modelId: r.model_id ?? "",
+        aftercareMentions: extractAftercareMention(r.response_text ?? ""),
         receiptCenters: extractCenters(r.response_text ?? "").slice(0,8),
         receiptItems: extractReceiptItems(r.response_text ?? ""),
         modelName: nameById.get(r.model_id ?? '') || r.model_id || '모델 미상',

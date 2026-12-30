@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {extractAftercareMention,type AftercareField} from './aftercare';
 
 export type RawAnswerTuple = [string, string, string];
 
@@ -125,6 +126,7 @@ export interface AnalyzedAnswer {
   hasBirthYearParity: boolean;
   hasCancerCopay10: boolean;
   paidItemKeys: string[];
+  aftercareMentions: AftercareField[];
 }
 
 export interface PaidItemCount {
@@ -145,6 +147,7 @@ export interface QuestionSummary {
   withBirthYearParity: number;
   withCancerCopay10: number;
   paidItems: PaidItemCount[];
+  aftercareCounts: Record<AftercareField,number>;
   excerpts: Array<{
     week: string;
     excerpt: string;
@@ -196,6 +199,7 @@ export function analyzeAnswersData(
     hasBirthYearParity: hasBirthYearParityMention(text),
     hasCancerCopay10: hasCancerCopayTenPercentMention(text),
     paidItemKeys: extractPaidItemsMentioned(text),
+    aftercareMentions: extractAftercareMention(text),
   }));
 
   const weekSet = new Set<string>();
@@ -280,6 +284,7 @@ export function analyzeAnswersData(
       withBirthYearParity: qWithParity,
       withCancerCopay10: qWithCopay,
       paidItems,
+      aftercareCounts: {docs:items.filter(i=>i.aftercareMentions.includes("docs")).length,results:items.filter(i=>i.aftercareMentions.includes("results")).length,claim:items.filter(i=>i.aftercareMentions.includes("claim")).length},
       excerpts,
     };
   });

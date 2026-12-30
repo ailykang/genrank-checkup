@@ -1,0 +1,62 @@
+[
+  {
+    "viewport": 360,
+    "height": 800,
+    "ctaHeight": 50,
+    "ctaBottom": 791.578125,
+    "aftercarePeerCounts": [
+      0,
+      0,
+      0
+    ],
+    "archiveCounts": [
+      0,
+      6,
+      4
+    ],
+    "clipboardAll3": true,
+    "officialTwoUnknown": true,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "height": 844,
+    "ctaHeight": 50,
+    "ctaBottom": 750.046875,
+    "aftercarePeerCounts": [
+      0,
+      0,
+      0
+    ],
+    "archiveCounts": [
+      0,
+      6,
+      4
+    ],
+    "clipboardAll3": true,
+    "officialTwoUnknown": true,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "height": 900,
+    "ctaHeight": 50,
+    "ctaBottom": 838.5625,
+    "aftercarePeerCounts": [
+      0,
+      0,
+      0
+    ],
+    "archiveCounts": [
+      0,
+      6,
+      4
+    ],
+    "clipboardAll3": true,
+    "officialTwoUnknown": true,
+    "overflow": 0,
+    "errors": []
+  }
+]
