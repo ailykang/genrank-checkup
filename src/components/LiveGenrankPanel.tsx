@@ -17,9 +17,11 @@ const BADGE_CLASS = {
 export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
   const question = slug ? data.questions.find((q) => q.slug === slug) : undefined;
   const changed = data.latestWeek > data.snapshotWeek;
+  const weeks=[...new Set(data.questions.map(q=>q.weekStart).filter(Boolean))].sort();
+  const latestCount=data.questions.filter(q=>q.weekStart===data.latestWeek).reduce((n,q)=>n+q.answers.length,0);
 
   return (
-    <section className="panel section-gap live-panel" aria-labelledby={`live-heading-${slug ?? 'all'}`}>
+    <section id={slug?"live-question-"+slug:"live-answer-sources"} className="panel section-gap live-panel" aria-labelledby={`live-heading-${slug ?? 'all'}`}>
       <div className="live-head">
         <h2 id={`live-heading-${slug ?? 'all'}`} style={{ marginBottom: 0 }}>
           {data.source === 'live' ? (question ? '최신 측정 주 AI 답' : 'GenRank 최신 실측 현황') : (question ? '저장된 측정 주 AI 답' : 'GenRank 저장본 분석 현황')}
@@ -61,7 +63,7 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
                   rel="noopener noreferrer"
                   className="source-link"
                 >
-                  GenRank.com 원문 ↗
+                  {question.weekStart} · GenRank.com 원문 ↗
                 </a>
               </li>
             ))}
@@ -71,12 +73,12 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
           )}
         </>
       ) : (
-        <p className="lead live-total">
-          {data.source === "live" ? "최신 측정 주" : "저장된 측정 주"} AI 답 <strong>{data.totals.answers}편</strong> 중 국가검진 언급{' '}
+        <><p className="lead live-total">
+          {data.source === "live" ? "API 관측" : "저장된 관측"} AI 답 <strong>{data.totals.answers}편</strong> 중 국가검진 언급{' '}
           <strong>{data.totals.withNationalCheckup}편</strong> · 홀짝{' '}
           <strong>{data.totals.withBirthYearParity}편</strong> · 암검진 10%{' '}
           <strong>{data.totals.withCancerCopay10}편</strong>
-        </p>
+        </p><p className="field-hint">{weeks[0]}~{weeks.at(-1)} · 최근 주 {data.latestWeek}: {latestCount}편 · 이전 주 포함</p><details className="sub-details"><summary>이 {data.totals.answers}편의 질문별 원문·측정 주</summary><ul>{data.questions.map(q=><li key={q.slug}><a href={q.genrankUrl} target="_blank" rel="noopener noreferrer">{q.title}</a> · {q.weekStart} · {q.answers.length}편</li>)}</ul></details></>
       )}
 
       <details className="sub-details">

@@ -112,7 +112,7 @@ export default async function HomePage() {
                 <Link href={`/questions/${q.slug}`} className="nav-card">
                   <span className="nav-card-title">{q.title}</span>
                   <span className="nav-card-meta">
-                    답 {q.totalAnswers}편 · 국가검진 언급 {q.withNationalCheckup}편 (단어 검사)
+                    답 {q.totalAnswers}편 · 국가검진 언급 {q.withNationalCheckup}편 (단어 검사) · {q.weeks[0]}~{q.weeks.at(-1)}
                   </span>
                 </Link>
                 <a
