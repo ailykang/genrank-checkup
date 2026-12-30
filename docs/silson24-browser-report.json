@@ -1,0 +1,41 @@
+[
+  {
+    "viewport": 360,
+    "ctaHeight": 50,
+    "copyVisible": true,
+    "copyHeight": 50,
+    "checkedInstitutions": 6,
+    "matchedY": 4,
+    "unknown": 2,
+    "addressMismatchVisible": true,
+    "oneClickProof": true,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "ctaHeight": 50,
+    "copyVisible": true,
+    "copyHeight": 50,
+    "checkedInstitutions": 6,
+    "matchedY": 4,
+    "unknown": 2,
+    "addressMismatchVisible": true,
+    "oneClickProof": true,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "ctaHeight": 54,
+    "copyVisible": true,
+    "copyHeight": 54,
+    "checkedInstitutions": 6,
+    "matchedY": 4,
+    "unknown": 2,
+    "addressMismatchVisible": true,
+    "oneClickProof": true,
+    "overflow": 0,
+    "errors": []
+  }
+]

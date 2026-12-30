@@ -5,9 +5,78 @@
   "sourceUrl": "https://www.data.go.kr/data/15154419/openapi.do",
   "operation": "getHmcList / getRegnHmcList",
   "resultCode": "00",
-  "scope": "기관명·지역·주소·전화·기관번호만, 지정항목 및 후처리 미확인",
+  "scope": "기관명·주소·전화·기관번호만; 검진 항목 및 후처리 미확인; 조회 일시는 기관별 checkedAt 또는 기본 checkedAt",
   "records": [
-    {"name":"비에비스나무병원","id":"11206462","cityCode":"11","districtCode":"680","address":"서울특별시 강남구 논현로 627 유현빌딩 지하2,1~9,11층 (논현동)","phone":"1577-7502","kind":"병원","question":"health-checkup-best-endoscopy","week":"2026-11-29"},
-    {"name":"강남베드로병원","id":"11101407","cityCode":"11","districtCode":"680","address":"서울특별시 강남구 남부순환로 2649 베드로병원 (도곡동)","phone":"1544-7522","kind":"종합병원","question":"health-screening-centers-offer-comprehensive-checkups-good-prices-ko","week":"2026-11-29"}
-  ]
+    {
+      "name": "비에비스나무병원",
+      "id": "11206462",
+      "cityCode": "11",
+      "districtCode": "680",
+      "address": "서울특별시 강남구 논현로 627 유현빌딩 지하2,1~9,11층 (논현동)",
+      "phone": "1577-7502",
+      "kind": "병원",
+      "question": "health-checkup-best-endoscopy",
+      "week": "2026-11-29"
+    },
+    {
+      "name": "강남베드로병원",
+      "id": "11101407",
+      "cityCode": "11",
+      "districtCode": "680",
+      "address": "서울특별시 강남구 남부순환로 2649 베드로병원 (도곡동)",
+      "phone": "1544-7522",
+      "kind": "종합병원",
+      "question": "health-screening-centers-offer-comprehensive-checkups-good-prices-ko",
+      "week": "2026-11-29"
+    },
+    {
+      "name": "전남대학교병원",
+      "id": "36100013",
+      "cityCode": "12",
+      "districtCode": "210",
+      "address": "전남광주통합특별시 동구 제봉로 42 (학동) ",
+      "phone": "062-1899-0000",
+      "kind": "종합병원",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-12-20",
+      "checkedAt": "2026-12-30T12:57:53.905526+09:00"
+    },
+    {
+      "name": "대림성모병원",
+      "id": "11100699",
+      "cityCode": "11",
+      "districtCode": "560",
+      "address": "서울특별시 영등포구 시흥대로 657 (대림동, 대림성모병원)",
+      "phone": "02-829-9000",
+      "kind": "종합병원",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-10-25",
+      "checkedAt": "2026-12-30T12:57:54.412056+09:00"
+    },
+    {
+      "name": "서울적십자병원",
+      "id": "11100109",
+      "cityCode": "11",
+      "districtCode": "110",
+      "address": "서울특별시 종로구 새문안로 9 적십자병원 (평동) ",
+      "phone": "02-2002-8000",
+      "kind": "종합병원",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-10-25",
+      "checkedAt": "2026-12-30T12:57:55.136375+09:00"
+    },
+    {
+      "name": "중앙대학교병원",
+      "id": "11100052",
+      "cityCode": "11",
+      "districtCode": "590",
+      "address": "서울특별시 동작구 흑석로 102 (흑석동) ",
+      "phone": "1800-1114",
+      "kind": "종합병원",
+      "question": "health-checkup-best-general-checkup",
+      "week": "2026-10-25",
+      "checkedAt": "2026-12-30T12:57:55.812244+09:00"
+    }
+  ],
+  "additionalLookupStartedAt": "2026-12-30T12:57:53.514691+09:00"
 }

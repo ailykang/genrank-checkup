@@ -2420,3 +2420,5 @@ details[open] > summary .chev {
 .receipt-result-primary .receipt-result{margin:10px 0 4px}
 .receipt-result-primary .receipt-note{margin:7px 0 10px}
 .receipt-result-primary .receipt-cta{margin:12px 0 9px}
+
+.aftercare-source-summary{padding:12px 0;border-top:1px solid var(--receipt-line);font-size:16px!important;line-height:1.55}.aftercare-source-summary strong{font-size:18px;color:var(--receipt-blue)}.aftercare-source-summary a{display:inline-flex;min-height:44px;align-items:center}#aftercare-provider-proof{scroll-margin-top:72px}

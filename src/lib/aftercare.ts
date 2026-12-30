@@ -13,20 +13,30 @@ export function extractAftercareMention(text:string):AftercareField[]{
 export function aftercareCounts(answers:readonly {aftercareMentions:AftercareField[]}[]){
  return AFTERCARE_FIELDS.map(f=>({id:f.id,count:answers.filter(a=>a.aftercareMentions.includes(f.id)).length,total:answers.length}));
 }
-export type SilsonRecord={name:string;address:string;kind:string;openYn:string;changedAt:string};
-export type SilsonSnapshot={sourceUrl:string;checkedAt:string|null;scope:string;status:'unavailable'|'verified';totalCount:number|null;records:SilsonRecord[]};
+export type SilsonRecord={name:string;address:string;kind:string;openYn:string;changedAt:string;openDateTime?:string;page?:number};
+export type SilsonSnapshot={sourceUrl:string;checkedAt:string|null;scope:string;status:'unavailable'|'verified';totalCount:number|null;records:SilsonRecord[];startedAt?:string;retrievedRows?:number;uniqueProviderIds?:number;pages?:number[];pageSize?:number;openYnCounts?:Record<string,number>;resultCode?:string|null};
 /** Strict identity join: no name-only or fuzzy match, preserve address tokens and numbers. */
 const normal=(s:string)=>s.normalize('NFKC').trim().replace(/\s+/g,'');
+// Road-address identity retains city, district, road and numeric building token.
+// Parenthetical district/building labels are not a second identity. Never discard district or building number.
+export function roadAddressIdentity(address:string):string|null{
+ const clean=address.normalize('NFKC').trim().replace(/\s+/g,' ');
+ const m=clean.match(/^(.+?(?:로|길|대로))\s+(\d+(?:-\d+)?)(?=\s|\(|$)/u);
+ return m?normal(m[1])+' '+m[2]:null;
+}
 export function exactInstitutionMatch(record:SilsonRecord,identity:{name:string;address:string}){
- return Boolean(record.address&&identity.address&&normal(record.name)===normal(identity.name)&&normal(record.address)===normal(identity.address));
+ if(!record.address||!identity.address||normal(record.name)!==normal(identity.name))return false;
+ if(normal(record.address)===normal(identity.address))return true;
+ const a=roadAddressIdentity(record.address),b=roadAddressIdentity(identity.address);
+ return Boolean(a&&b&&a===b);
 }
 export function verifiedParticipation(snapshot:SilsonSnapshot,identity:{name:string;address:string}){
  if(snapshot.status!=='verified'||!snapshot.checkedAt||!identity.address)return {status:'unverified' as const,record:null};
  const matches=snapshot.records.filter(r=>exactInstitutionMatch(r,identity));
- if(matches.length!==1)return {status:'unverified' as const,record:null};
+ if(matches.length!==1)return {status:'unverified' as const,record:null,reason:matches.length>1?'ambiguous':'address-or-name-mismatch'};
  // Never assume that an undocumented value or a closed record means lack of participation.
  const record=matches[0];
- return record.openYn==='Y'?{status:'listed' as const,record}:{status:'unverified' as const,record:null};
+ return record.openYn==='Y'?{status:'listed' as const,record}:{status:'unverified' as const,record:null,reason:'non-Y'};
 }
 type ApiRow=Record<string,unknown>;
 /** Parse documented response only. Must have successful result code and actual pagination metadata. */
@@ -34,7 +44,7 @@ export function parseSilsonResponse(raw:unknown){
  const x=raw as {response?:{header?:{resultCode?:unknown};body?:{totalCount?:unknown;pageNo?:unknown;numOfRows?:unknown;items?:unknown}}};
  const payload=x?.response??x as {header?:{resultCode?:unknown};body?:{totalCount?:unknown;pageNo?:unknown;numOfRows?:unknown;items?:unknown}};
  const b=payload?.body;
- if(String(payload?.header?.resultCode)!=='00'||!b)return null;
+ if(!['200','00'].includes(String(payload?.header?.resultCode))||!b)return null;
  const count=Number(b.totalCount),page=Number(b.pageNo),size=Number(b.numOfRows);
  if(!Number.isInteger(count)||count<0||!Number.isInteger(page)||page<1||!Number.isInteger(size)||size<1)return null;
  const input=b.items;

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {extractAftercareMention,aftercareCounts,exactInstitutionMatch,verifiedParticipation,parseSilsonResponse,type SilsonSnapshot} from '../src/lib/aftercare';
+import {extractAftercareMention,aftercareCounts,exactInstitutionMatch,verifiedParticipation,parseSilsonResponse,roadAddressIdentity,type SilsonSnapshot} from '../src/lib/aftercare';
 import {loadAnswersDataset} from '../src/lib/answers-data';
 import {loadSnapshot,summarizeBulkResults} from '../src/lib/genrank-api';
 test('actual stored answers, exact denominator, omission differs from participation',()=>{
@@ -28,4 +28,18 @@ test('documented JSON pagination envelope: object or array, failed result reject
  assert.equal(parseSilsonResponse(payload(x))?.records.length,1);
  assert.equal(parseSilsonResponse(payload([x]))?.records.length,1);
  assert.equal(parseSilsonResponse({response:{header:{resultCode:'99'}}}),null);
+});
+
+import {NHIS_IDENTITY_SNAPSHOT,NHIS_HISTORICAL_SNAPSHOT} from '../src/lib/nhis-identity-snapshot';
+import {SILSON24_SNAPSHOT,lookupSilson24} from '../src/lib/silson24-snapshot';
+test('actual provider rows, conservative road match, mismatch not asserted as nonparticipation',()=>{
+ assert.equal(SILSON24_SNAPSHOT.totalCount,63007);assert.equal(SILSON24_SNAPSHOT.retrievedRows,63007);
+ assert.equal(SILSON24_SNAPSHOT.pages?.length,64);assert.equal(SILSON24_SNAPSHOT.uniqueProviderIds,63003);
+ assert.equal(NHIS_IDENTITY_SNAPSHOT.records.length,6);assert.equal(NHIS_HISTORICAL_SNAPSHOT.records.length,2);
+ const list=NHIS_IDENTITY_SNAPSHOT.records.map(r=>[r.name,lookupSilson24(r).status]);
+ assert.equal(list.filter(([,s])=>s==='listed').length,4);
+ assert.equal(list.find(([n])=>n==='강남베드로병원')?.[1],'unverified');
+ assert.equal(list.find(([n])=>n==='비에비스나무병원')?.[1],'unverified');
+ assert.equal(roadAddressIdentity('서울특별시 강남구 남부순환로 2649 병원 (도곡동)'), '서울특별시강남구남부순환로 2649');
+ assert.notEqual(roadAddressIdentity('서울특별시 강남구 남부순환로 2633 (도곡동)'),roadAddressIdentity('서울특별시 강남구 남부순환로 2649 (도곡동)'));
 });
