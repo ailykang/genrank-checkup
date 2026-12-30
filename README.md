@@ -11,7 +11,38 @@ GenRank 실제 측정 답변에 소개된 검사명을 **내 공단 검진과 �
 **출처: GenRank.com**. 보관된 전체 본문 231편(11질문, 5주, 2026-09-27~12-20)은 별도 AI 검토 기록이며, 새로운 홈 답변의 67편 저장본/실시간 표본과 합산하지 않습니다. 231편 문맥 검토: 미충족 230·불명확 1·확인된 충족 0. 인간 독립 검토는 아닙니다. 최신 주·저장본 범위·개별 원문을 화면에서 구분합니다.
 
 
+## 실행 재현 3단계
+
+```bash
+# 1단계: 저장소 복제 및 패키지 설치
+git clone https://github.com/ailykang/genrank-checkup.git && cd genrank-checkup
+npm install
+
+# 2단계: 자동 검증 (테스트 · 타입체크 · 프로덕션 빌드)
+npm test           # 단어 검사·판정 경계값·API 폴백·항목별 대조·공식 HIRA 지역 통계
+npm run typecheck  # TypeScript 정적 검사
+npm run build      # 98개 빌드 경로 및 OG 이미지 생성 검증
+
+# 3단계: 로컬 실행 (환경변수 없이도 저장본으로 폴백 동작)
+echo "GENRANK_API_KEY=grk_..." > .env.local   # 선택: https://www.genrank.com/api-key 발급 (미설정 시 FALLBACK)
+# 선택: 별도 승인된 HIRA 환경 파일로 python scripts/sync-hira-regional.py PATH_TO_ENV_FILE
+npm run dev        # http://127.0.0.1:3218
+```
+
+## 사용한 GenRank.com API
+
+| 경로 | 쓰는 곳 | 갱신 |
+|---|---|---|
+| `GET /api/v2/questions/results?slugs=<질문 11개>&language=ko` (`Authorization: Bearer $GENRANK_API_KEY`) | `src/lib/genrank-api.ts` `fetchGenrankLive()` → 홈 판정 카드의 GenRank 실측 대조, 최신 측정 주, `/questions/[slug]`, `/api/genrank-live` | ISR 1시간. 키 없음·8초 초과·오류·빈 결과면 저장본 `data/questions.raw.json`으로 폴백하고 배지 `LIVE · GenRank API` / `저장본 · 실시간 미연결/오류/응답 없음`으로 원인을 구분 표시 (기계 상태 fallback 유지) |
+| `GET /api/v2/questions/{slug}/results?language=ko&week=YYYY-MM-DD` | `scripts/sync-genrank.ts`, 지난 13주 답 수집 → `data/answers.json` | 매주 월요일 09:00(KST) GitHub Actions |
+
+키는 서버 환경변수로만 받으며 소스·클라이언트 번들·응답 JSON에 들어가지 않습니다.
+
+[이전 제작 단계의 로컬 첫 화면 (역사적 증거)](docs/screenshots/design-first-390.png) · 최신 운영 캡처는 아래에서 확인하세요.
+
 ## 실제 서비스 시연 · 2026-12-30 운영 검증
+
+**[실제 운영 시연 영상 (YouTube)](https://youtu.be/NytPuCZKx0w)** · 사용자 제공 시연 링크
 
 **[공개 서비스 바로 가기](https://genrank-checkup.vercel.app/)** · [GenRank API 실제 응답](https://genrank-checkup.vercel.app/api/genrank-live) · [실제 API 확인 기록](docs/live-resubmit-api-proof-20261230.json) · [브라우저 검수 결과](docs/live-resubmit-browser-report-20261230.json)
 
@@ -45,33 +76,6 @@ AI 답변을 읽고 끝나는 것이 아니라, **검진 대상과 비용의 근
 ![홈 하단 근거 그래프](docs/screenshots/site-after-home-evidence.png)
 
 ![홈 하단 탐색 메뉴](docs/screenshots/site-after-home-explore.png)
-
-## 실행 재현 3단계
-
-```bash
-# 1단계: 저장소 복제 및 패키지 설치
-git clone https://github.com/ailykang/genrank-checkup.git && cd genrank-checkup
-npm install
-
-# 2단계: 자동 검증 (테스트 · 타입체크 · 프로덕션 빌드)
-npm test           # 단어 검사·판정 경계값·API 폴백·항목별 대조·공식 HIRA 지역 통계
-npm run typecheck  # TypeScript 정적 검사
-npm run build      # 98개 빌드 경로 및 OG 이미지 생성 검증
-
-# 3단계: 로컬 실행 (환경변수 없이도 저장본으로 폴백 동작)
-echo "GENRANK_API_KEY=grk_..." > .env.local   # 선택: https://www.genrank.com/api-key 발급 (미설정 시 FALLBACK)
-# 선택: 별도 승인된 HIRA 환경 파일로 python scripts/sync-hira-regional.py PATH_TO_ENV_FILE
-npm run dev        # http://127.0.0.1:3218
-```
-
-## 사용한 GenRank.com API
-
-| 경로 | 쓰는 곳 | 갱신 |
-|---|---|---|
-| `GET /api/v2/questions/results?slugs=<질문 11개>&language=ko` (`Authorization: Bearer $GENRANK_API_KEY`) | `src/lib/genrank-api.ts` `fetchGenrankLive()` → 홈 판정 카드의 GenRank 실측 대조, 최신 측정 주, `/questions/[slug]`, `/api/genrank-live` | ISR 1시간. 키 없음·8초 초과·오류·빈 결과면 저장본 `data/questions.raw.json`으로 폴백하고 배지 `LIVE · GenRank API` / `저장본 · 실시간 미연결/오류/응답 없음`으로 원인을 구분 표시 (기계 상태 fallback 유지) |
-| `GET /api/v2/questions/{slug}/results?language=ko&week=YYYY-MM-DD` | `scripts/sync-genrank.ts`, 지난 13주 답 수집 → `data/answers.json` | 매주 월요일 09:00(KST) GitHub Actions |
-
-키는 서버 환경변수로만 받으며 소스·클라이언트 번들·응답 JSON에 들어가지 않습니다.
 
 ## 이전 제작 단계의 로컬 검수 화면 (역사적 증거)
 
