@@ -30,7 +30,7 @@ describe('안정성 안내와 GenRank 링크 (소스 기준 확인)', () => {
     for (const needle of ['git clone', 'npm install', 'GENRANK_API_KEY=', 'npm run dev', 'npm test', 'npm run build', '/api/v2/questions/results', '| 경로 |']) {
       assert.ok(top.includes(needle), needle);
     }
-    assert.ok(top.includes('docs/screenshots/aftercare-first-390.png'));
+    assert.ok(top.includes('docs/screenshots/design-first-390.png'));
   });
 
   it('홈은 입력 폼 → 판정 대조 → 차트 순서이고 카드 안에 GenRank 실측 대조가 있다', () => {

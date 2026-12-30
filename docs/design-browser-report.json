@@ -1,0 +1,35 @@
+[
+  {
+    "viewport": 360,
+    "height": 800,
+    "ctaHeight": 50,
+    "ctaBottom": 734.4375,
+    "copyBottom": 446.59375,
+    "copyVisible": true,
+    "clipboardAll3": true,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "height": 844,
+    "ctaHeight": 50,
+    "ctaBottom": 712.328125,
+    "copyBottom": 446.59375,
+    "copyVisible": true,
+    "clipboardAll3": true,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "viewport": 1440,
+    "height": 900,
+    "ctaHeight": 54,
+    "ctaBottom": 684.703125,
+    "copyBottom": 347.53125,
+    "copyVisible": true,
+    "clipboardAll3": true,
+    "overflow": 0,
+    "errors": []
+  }
+]

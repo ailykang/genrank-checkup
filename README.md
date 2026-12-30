@@ -41,11 +41,12 @@ npm run dev        # http://127.0.0.1:3218
 
 | 예약 전에 확인하기 · 390×844 | 확인 질문 결과 · 390×844 |
 |---|---|
-| ![실제 첫 화면과 GenRank 출처](docs/screenshots/aftercare-first-390.png) | ![실제 검사명 차이와 다음 전화 질문](docs/screenshots/aftercare-result-390.png) |
+| ![실제 첫 화면과 GenRank 출처](docs/screenshots/design-first-390.png) | ![실제 검사명 차이와 다음 전화 질문](docs/screenshots/design-result-390.png) |
 
 - 첫 화면의 GenRank 측정 질문·모델·주차를 그대로 표시하며, 답변별 원문 확인 가능.
 - 전화 확인 상태와 후처리 확인 표시를 사용자가 직접 선택하고 기기에만 저장/삭제합니다. 직접 입력한 견적 금액은 저장하지 않습니다. 보험 청구 가능 여부·병원 후처리 편의는 미확인입니다.
-- 로컬 검증: 79/79 회귀 테스트, TypeScript 통과, 98/98 빌드. Chrome 360×800·390×844·1440×900, CTA 50px·가로 넘침 0px·JS 오류 0·질문 클립보드 및 전화·후처리 저장/복원/삭제 통과; 질문 상세 11개 모두 원문·관측 근거 확인 ([실측 기록](docs/aftercare-browser-report.json)).
+- 로컬 검증: 79/79 회귀 테스트, TypeScript 통과, 98/98 빌드. Chrome 360×800·390×844·1440×900, CTA 50~54px·첫 입력 및 결과 복사 모두 첫 화면 내·가로 넘침 0px·JS 오류 0·질문 클립보드 및 전화·후처리 저장/복원/삭제 통과; 질문 상세 11개 모두 원문·관측 근거 확인 ([실측 기록](docs/design-browser-report.json)).
+- [후처리 근거 목록 실제 화면](docs/screenshots/design-evidence-390.png)에서 숫자 카드 대신 읽기 쉬운 목록으로 표현하고, [PC 입력 화면](docs/screenshots/design-first-1440.png)에서는 넓은 분할 구조를 사용합니다.
 - [후처리 비교 실제 화면](docs/screenshots/aftercare-compare-390.png)에는 공단 기관명·주소 검증 후보 2곳과 공식 실손24 자료 연결 전 상태를 표시합니다. 미확인=미참여 아님.
 - 로컬 후보는 배포하지 않았습니다. 키 없이 저장본으로 QA했고, 실제 운영 API 연결 여부·새 접수 여부는 별도 확인이 필요합니다.
 
