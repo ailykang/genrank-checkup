@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import {
@@ -86,7 +87,7 @@ export default async function AgeGroupDetailPage({ params }: AgeGroupPageProps) 
         </span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="user"/></span>
         <span className="eyebrow">
           2027년 연 나이 {spec.decade}~{spec.decade + 9}세 · {spec.sexLabel}
         </span>
@@ -99,7 +100,7 @@ export default async function AgeGroupDetailPage({ params }: AgeGroupPageProps) 
         </p>
         <div className="action-row" style={{ marginTop: 12 }}>
           <Link href="/" className="btn-primary">
-            내 정확한 출생연도로 2027년 판정하기
+            <UiIcon name="phone"/>내 검진 대상 확인하기
           </Link>
         </div>
       </header>
@@ -107,9 +108,8 @@ export default async function AgeGroupDetailPage({ params }: AgeGroupPageProps) 
       {/* Representative odd year breakdown */}
       <section className="panel" aria-labelledby="odd-year-heading">
         <h2 id="odd-year-heading">
-          홀수년 출생자 기준 (예: {spec.representativeOddBirthYear}년생, {spec.decade}세 · 사무직 ·
-          비고위험군)
-        </h2>
+          홀수년생 예상 검진</h2>
+        <p className="field-hint">예: {spec.representativeOddBirthYear}년생, {spec.decade}세 · 사무직 · 비고위험군</p>
 
         <div className="buckets-grid">
           <div className="bucket bucket-free">

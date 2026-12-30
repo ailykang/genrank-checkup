@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { RegionInstitutionList } from '@/components/RegionInstitutionList';
@@ -76,7 +77,7 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
         <span>{region.name}</span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="hospital"/></span>
         <span className="eyebrow">공공데이터포털 · 2025-10-31 기준</span>
         <h1>{region.name} 국가건강검진 지정기관</h1>
         <p className="lead">
@@ -84,11 +85,10 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
           항목을 먼저 확인하세요.
         </p>
         <div className="action-row" style={{ marginTop: 12 }}>
-          <Link href="/" className="btn-primary">
-            내 2027년 검진 대상·전화 질문 만들기
-          </Link>
+          <a href="#inst-list-heading" className="btn-primary"><UiIcon name="search"/>검진기관 이름 검색</a>
+          <Link href="/" className="btn-secondary"><UiIcon name="phone"/>내 검진 전화 질문 만들기</Link>
           <a href={NHIS_CALL_CENTER.tel} className="btn-secondary">
-            공단 대상 조회 전화 {NHIS_CALL_CENTER.display}
+            <UiIcon name="phone"/>공단에 확인 {NHIS_CALL_CENTER.display}
           </a>
         </div>
         <p className="field-hint">
@@ -99,64 +99,11 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
 
       <section className="panel" aria-labelledby="region-summary-heading">
         <h2 id="region-summary-heading">{region.name} 요약</h2>
-        <div className="metric-grid">
-          <div className="metric-box">
-            <div className="metric-value">
-              {region.totalCount.toLocaleString('ko-KR')}곳
-            </div>
-            <div className="metric-label">전체 검진기관 수</div>
-          </div>
-          {region.hasGeneralData && (
-            <div className="metric-box">
-              <div className="metric-value">
-                {region.generalCount.toLocaleString('ko-KR')}곳
-              </div>
-              <div className="metric-label">일반건강검진 기관 수</div>
-            </div>
-          )}
-          <div className="metric-box">
-            <div className="metric-value">{region.sigunguStats.length}개</div>
-            <div className="metric-label">시군구 수</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">2025-10-31</div>
-            <div className="metric-label">공공데이터 기준일</div>
-          </div>
-        </div>
+        <div className="region-summary"><p>전체 검진기관</p><strong>{region.totalCount.toLocaleString('ko-KR')}<small>곳</small></strong><div className="region-summary-facts">{region.hasGeneralData&&<div><span>일반건강검진 기관</span><b>{region.generalCount.toLocaleString('ko-KR')}곳</b></div>}<div><span>시군구</span><b>{region.sigunguStats.length}개</b></div><div><span>자료 기준일</span><b>2025-10-31</b></div></div></div>
         <p className="field-hint">
           이 데이터에는 전화번호·주소·토요일 운영 여부가 포함되어 있지 않습니다. 상세 위치와
           예약·운영시간은 국민건강보험공단 건강iN 검진기관 찾기 또는 해당 병원에 직접 확인하세요.
         </p>
-      </section>
-
-      <section className="panel" aria-labelledby="sigungu-counts-heading">
-        <h2 id="sigungu-counts-heading">시군구별 검진기관 수</h2>
-        {region.sigunguStats.length > 0 ? (
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>시군구</th>
-                  <th className="num">전체 검진기관</th>
-                  {region.hasGeneralData && <th className="num">일반검진 기관</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {region.sigunguStats.map((s) => (
-                  <tr key={s.name}>
-                    <td>{s.name}</td>
-                    <td className="num">{s.totalCount.toLocaleString('ko-KR')}곳</td>
-                    {region.hasGeneralData && (
-                      <td className="num">{s.generalCount.toLocaleString('ko-KR')}곳</td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="empty-note">시군구별 집계 데이터가 없습니다.</p>
-        )}
       </section>
 
       <section className="panel" aria-labelledby="inst-list-heading">
@@ -169,6 +116,36 @@ export default async function RegionDetailPage({ params }: RegionPageProps) {
           institutions={region.institutions}
           hasGeneralData={region.hasGeneralData}
         />
+      </section>
+
+      <section className="panel" aria-labelledby="sigungu-counts-heading">
+        <h2 id="sigungu-counts-heading">시군구별 검진기관 수</h2>
+        {region.sigunguStats.length > 0 ? (
+          <div className="data-table-wrap">
+            <table className="data-table responsive-data-table">
+              <thead>
+                <tr>
+                  <th>시군구</th>
+                  <th className="num">전체 검진기관</th>
+                  {region.hasGeneralData && <th className="num">일반검진 기관</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {region.sigunguStats.map((s) => (
+                  <tr key={s.name}>
+                    <td data-label="시군구">{s.name}</td>
+                    <td className="num" data-label="전체 검진기관">{s.totalCount.toLocaleString('ko-KR')}곳</td>
+                    {region.hasGeneralData && (
+                      <td className="num" data-label="일반검진 기관">{s.generalCount.toLocaleString('ko-KR')}곳</td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="empty-note">시군구별 집계 데이터가 없습니다.</p>
+        )}
       </section>
 
       <div className="disclaimer-box">{DISCLAIMER_TEXT}</div>

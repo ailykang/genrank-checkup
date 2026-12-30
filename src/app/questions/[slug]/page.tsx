@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
+import {EvidenceBars} from '@/components/EvidenceBars';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
@@ -75,9 +77,9 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
         <span>{question.title}</span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="search"/></span>
         <span className="eyebrow">
-          GenRank 질문 · 측정 주 {question.weeks.join(', ')}
+          GenRank 질문 · {question.weeks[0]}~{question.weeks.at(-1)}
         </span>
         <h1>{question.title}</h1>
         <p className="lead">
@@ -91,10 +93,10 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
             rel="noopener noreferrer"
             className="btn-secondary"
           >
-            GenRank 원문 페이지 보기
+            <UiIcon name="file-description"/>GenRank 원 질문 보기
           </a>
           <Link href="/" className="btn-primary">
-            내 출생연도로 2027년 대상 확인
+            <UiIcon name="phone"/>내 검진 전화 질문 만들기
           </Link>
         </div>
       </header>
@@ -103,32 +105,7 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
         <h2 id="scan-stats-heading">
           AI 답 {question.totalAnswers}편 점검 요약 (단어 검사)
         </h2>
-        <div className="metric-grid">
-          <div className="metric-box">
-            <div className="metric-value">
-              {question.withNationalCheckup}/{question.totalAnswers}편
-            </div>
-            <div className="metric-label">국가·공단·일반검진 언급 (단어 검사)</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">
-              {question.withoutNationalCheckup}/{question.totalAnswers}편
-            </div>
-            <div className="metric-label">국가검진 말 없음 (단어 검사)</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">
-              {question.withBirthYearParity}/{question.totalAnswers}편
-            </div>
-            <div className="metric-label">출생연도 짝·홀수 언급 (단어 검사)</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">
-              {question.withCancerCopay10}/{question.totalAnswers}편
-            </div>
-            <div className="metric-label">암검진 본인부담 10% 언급 (단어 검사)</div>
-          </div>
-        </div>
+        <EvidenceBars total={question.totalAnswers} rows={[{label:'국가검진 표현 언급',count:question.withNationalCheckup},{label:'국가검진 표현 미언급',count:question.withoutNationalCheckup,highlight:true},{label:'출생연도 홀짝 언급',count:question.withBirthYearParity},{label:'암검진 본인부담 10% 언급',count:question.withCancerCopay10}]}/>
         <a href={question.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
           GenRank.com 원문 ↗ · 측정 주 {question.weeks[0]}~{question.weeks[question.weeks.length - 1]}
         </a>
@@ -201,7 +178,7 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
         <p className="field-hint" style={{ marginTop: 12 }}>
           전체 답변과 모델별 원문은{' '}
           <a href={question.genrankUrl} target="_blank" rel="noopener noreferrer">
-            GenRank ({question.genrankUrl})
+            GenRank 원 질문
           </a>
           에서 확인할 수 있습니다.
         </p>

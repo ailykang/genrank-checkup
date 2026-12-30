@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
+import {EvidenceBars} from '@/components/EvidenceBars';
+import {QuestionDirectory} from '@/components/QuestionDirectory';
 import { GenrankSourceList } from '@/components/GenrankSourceList';
 import { JsonLd } from '@/components/JsonLd';
 import { loadAnswersDataset } from '@/lib/answers-data';
@@ -38,66 +41,27 @@ export default function QuestionsIndexPage() {
         <span>AI 답 11개 질문</span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="chart-bar"/></span>
         <span className="eyebrow">
-          GenRank 데이터 · 측정 주 {CONFIRMED_METRICS.weekRangeLabel}
+          231편 역사적 저장본 · 11개 질문
         </span>
-        <h1>건강검진 질문 {dataset.questionCount}개별 AI 답 분석</h1>
+        <h1>AI 답변에서 놓친 검진 정보</h1>
         <p className="lead">
-          {CONFIRMED_METRICS.headlineQuote}. 질문별로 국가검진·출생연도 홀짝·암검진 본인부담 10%
-          언급 여부와 유료 추천 항목을 단어 검사로 정리했습니다.
+          AI가 알려준 정보와 빠뜨린 표현을 비교하고, 질문별 원문을 확인해 보세요.
         </p>
       </header>
 
       <section className="panel">
-        <div className="metric-grid">
-          <div className="metric-box">
-            <div className="metric-value">{CONFIRMED_METRICS.uniqueAnswerCount}편</div>
-            <div className="metric-label">고유 AI 답 (질문 {CONFIRMED_METRICS.questionCount}개)</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">
-              {CONFIRMED_METRICS.withoutNationalCheckupCount}편
-            </div>
-            <div className="metric-label">국가·공단·일반검진 말 없음 (단어 검사)</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">
-              {CONFIRMED_METRICS.birthYearParityMentionCount}편
-            </div>
-            <div className="metric-label">출생연도 짝·홀수 언급</div>
-          </div>
-          <div className="metric-box">
-            <div className="metric-value">
-              {CONFIRMED_METRICS.cancerCopayTenPercentCount}편
-            </div>
-            <div className="metric-label">암검진 본인부담 10% 언급</div>
-          </div>
-        </div>
+        <p className="data-kicker">역사적 저장본 · {dataset.questionCount}개 질문</p>
+        <h2 className="data-title">AI 답변 {CONFIRMED_METRICS.uniqueAnswerCount}편 분석</h2>
+        <EvidenceBars total={CONFIRMED_METRICS.uniqueAnswerCount} rows={[{label:'국가검진 표현 미언급',count:CONFIRMED_METRICS.withoutNationalCheckupCount,highlight:true},{label:'출생연도 홀짝 언급',count:CONFIRMED_METRICS.birthYearParityMentionCount},{label:'암검진 본인부담 10% 언급',count:CONFIRMED_METRICS.cancerCopayTenPercentCount}]}/>
         <p className="field-hint">역사적 저장본 · {dataset.weekRange.min}~{dataset.weekRange.max} · 아래 11개 질문이 전체 집계의 분모입니다.</p>
         <GenrankSourceList rows={dataset.questions.map(q=>({...q,contribution:`국가검진 미언급 ${q.withoutNationalCheckup} · 홀짝 언급 ${q.withBirthYearParity} · 10% 언급 ${q.withCancerCopay10}`}))} label="위 4개 지표의 모든 질문별 근거"/>
       </section>
 
       <section className="panel" aria-label="질문 목록">
         <h2>질문별 요약 ({dataset.questions.length}개)</h2>
-        <div className="link-grid">
-          {dataset.questions.map((q) => (
-            <div key={q.slug}>
-            <Link href={`/questions/${q.slug}`} className="nav-card">
-              <span className="nav-card-title">{q.title}</span>
-              <span className="nav-card-meta">
-                답 {q.totalAnswers}편 · 국가검진 언급 {q.withNationalCheckup}편 / 미언급{' '}
-                {q.withoutNationalCheckup}편 · 홀짝 {q.withBirthYearParity}편 · 10%{' '}
-                {q.withCancerCopay10}편 (단어 검사)
-              </span>
-              <span className="nav-card-meta">측정 주: {q.weeks.join(', ')}</span>
-            </Link>
-            <a href={q.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
-              GenRank 원문 보기 ↗ · 측정 주 {q.weeks.join(", ")}
-            </a>
-            </div>
-          ))}
-        </div>
+        <QuestionDirectory rows={dataset.questions.map(q=>({...q,terms:[...q.searchTerms,...q.paidItems.map(i=>i.label)]}))}/>
       </section>
     </>
   );

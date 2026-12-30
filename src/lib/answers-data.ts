@@ -146,6 +146,7 @@ export interface QuestionSummary {
   withoutNationalCheckup: number;
   withBirthYearParity: number;
   withCancerCopay10: number;
+  searchTerms: string[];
   paidItems: PaidItemCount[];
   aftercareCounts: Record<AftercareField,number>;
   excerpts: Array<{
@@ -283,6 +284,7 @@ export function analyzeAnswersData(
       withoutNationalCheckup: items.length - qWithNat,
       withBirthYearParity: qWithParity,
       withCancerCopay10: qWithCopay,
+      searchTerms: ['위내시경','대장내시경','수면내시경','내시경','혈액검사','일반건강검진','종합검진','초음파','MRI','CT','위암','대장암','유방암','폐암','간암','자궁경부암','골밀도','분변잠혈검사','가격','비용','보험','실손','예약','토요일'].filter(term=>items.some(i=>rawAnswers[i.index][0].toLowerCase().replace(/\s+/g,'').includes(term.toLowerCase()))),
       paidItems,
       aftercareCounts: {docs:items.filter(i=>i.aftercareMentions.includes("docs")).length,results:items.filter(i=>i.aftercareMentions.includes("results")).length,claim:items.filter(i=>i.aftercareMentions.includes("claim")).length},
       excerpts,

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
+import {EvidenceBars} from '@/components/EvidenceBars';
 import { ReceiptReview } from '@/components/ReceiptReview';
 import { CheckupChecker } from '@/components/CheckupChecker';
 import { EligibilityAudit } from '@/components/EligibilityAudit';
@@ -71,14 +73,29 @@ export default async function HomePage() {
       <JsonLd data={jsonLd} />
 
       <ReceiptReview data={live} archive={answersData.questions.map(q=>({slug:q.slug,title:q.title,genrankUrl:q.genrankUrl,weeks:q.weeks,totalAnswers:q.totalAnswers,contribution:`서류 ${q.aftercareCounts.docs} · 결과 수령 ${q.aftercareCounts.results} · 보험청구 ${q.aftercareCounts.claim}`,counts:q.aftercareCounts}))} />
-      <section className="core-audit-strip" aria-label="GenRank 독립 검토 근거"><h2>GenRank AI 답 231편, 무엇이 빠졌나요?</h2><p><strong>국가검진 미언급 {answersData.withoutNationalCheckup}/{answersData.totalAnswers}편</strong> · 단어 검사</p><p>{semantic?`6개 AI 검토 기준 충족 ${semantic.counts.QUALIFIES}편 · 미충족 ${semantic.counts.NOT}편 · 불명확 ${semantic.counts.AMBIGUOUS}편`:'전체 의미 검토 미확인'}<br/><small>11개 질문 · 5개 측정 주 · 2026-09-27~12-20 · <Link href="/questions">질문별 원문·검토 결과 ↗</Link></small></p></section>
-      <details id="full-checkup" className="legacy-checkup"><summary>전체 국가검진 대상·근거·기관 검색 보기</summary>
+      <section className="core-audit-strip home-evidence" aria-label="GenRank 독립 검토 근거">
+        <span className="data-kicker"><UiIcon name="chart-bar"/> 우리가 실제로 확인한 답변</span>
+        <h2>AI 답변 {answersData.totalAnswers}편, 무엇이 빠졌나요?</h2>
+        <p className="evidence-big">{answersData.withoutNationalCheckup}<small> / {answersData.totalAnswers}편</small></p>
+        <p className="evidence-meaning">국가검진 관련 표현이 나오지 않았어요.</p>
+        <EvidenceBars total={answersData.totalAnswers} rows={[{label:'국가검진 표현 미언급',count:answersData.withoutNationalCheckup,highlight:true}]}/>
+        <p className="field-hint">단어 검사 · {answersData.questionCount}개 질문 · 5개 측정 주 · 2026-09-27~12-20 역사적 저장본</p>
+        {semantic&&<details className="sub-details"><summary>별도 의미 검토 결과 보기</summary><p>6개 AI 검토 기준 충족 {semantic.counts.QUALIFIES}편 · 미충족 {semantic.counts.NOT}편 · 불명확 {semantic.counts.AMBIGUOUS}편. 단어 검사와 별도의 판정입니다.</p><Link href="/methodology">검토 방식 및 한계 보기</Link></details>}
+        <Link className="btn-secondary home-evidence-link" href="/questions"><UiIcon name="chart-bar"/>질문별 근거와 그래프 보기<UiIcon name="chevron-right"/></Link>
+      </section>
+      <section className="home-explore" aria-labelledby="explore-title"><p className="data-kicker">검진 정보 더 알아보기</p><h2 id="explore-title">필요한 정보를 찾아보세요</h2><ul className="service-directory">
+      {([{href:'/ages',icon:'users',title:'나이별 국가검진',sub:'20대부터 80대까지 대상 항목 확인'},{href:'/regions',icon:'hospital',title:'우리 지역 검진기관',sub:'전국 17개 시도 기관명 검색'},{href:'/questions',icon:'chart-bar',title:'AI 답변 분석',sub:'11개 질문별 답변 및 근거 비교'},{href:'/sources',icon:'file-description',title:'공식 자료·기준',sub:'공단·심평원 자료와 조사 방법'}] as const).map(item=><li key={item.href}><Link className="directory-row" href={item.href}><span className="directory-icon"><UiIcon name={item.icon}/></span><span><strong>{item.title}</strong><small>{item.sub}</small></span><UiIcon name="chevron-right"/></Link></li>)}</ul></section>
+      <details id="full-checkup" className="legacy-checkup"><summary><UiIcon name="list-check"/>전체 검진 판정 도구와 상세 근거 <UiIcon name="chevron-right"/></summary>
       <header className="hero hero-compact">
-        <h2>2027년 내 국가검진 확인</h2>
+        <p className="data-kicker"><UiIcon name="list-check"/> 상세 검진 도구</p><h2>검진 대상과 비용 자세히 확인</h2>
         <p className="lead">병원 추천만 보고 유료 검진부터 예약하기 전에, 내 국가검진 대상과 추가 비용 질문을 확인하세요.</p>
         <a className="source-link genrank-main-attribution" href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">출처: GenRank.com</a>
-        <p className="evidence-strip"><a href="#genrank-audit">GenRank 231편 · 11질문 · 5주 검증 근거 ↗</a><br/><span>{semantic ? `전체 검토: 미충족 ${semantic.counts.NOT} · 불명확 ${semantic.counts.AMBIGUOUS} · 확인된 충족 ${semantic.counts.QUALIFIES}편` : "시간 후보 9편 문맥 확인 · 전체 의미 검증 중"}</span><br/><span>관측 주별 표본 3/80/64/36/48편 · 2026-09-27~12-20</span><br/><span>국가검진 언급 없음 {answersData.withoutNationalCheckup}/{answersData.totalAnswers}편(단어 검사)</span><br/><span>심평원 공식 714건 중 10종 · 전국/인천 통계(2026-12-28)</span><br/><span>표시 자료: {live.statusLabel} · {live.latestWeek}</span></p>
+        <details className="sub-details legacy-evidence"><summary>이 계산의 데이터와 기준 보기</summary>
+        <dl className="legacy-evidence-list"><div><dt>GenRank 수집 범위</dt><dd>231편 · 11질문 · 5주 · <a href="#genrank-audit">검증 근거 보기</a></dd></div>
+        <div><dt>별도 의미 검토</dt><dd>{semantic ? `미충족 ${semantic.counts.NOT} · 불명확 ${semantic.counts.AMBIGUOUS} · 확인된 충족 ${semantic.counts.QUALIFIES}편` : "시간 후보 9편 문맥 확인 · 전체 의미 검증 중"}</dd></div>
+        <div><dt>관측 주별 표본</dt><dd>3/80/64/36/48편 · 2026-09-27~12-20</dd></div><div><dt>국가검진 언급 없음</dt><dd>{answersData.withoutNationalCheckup}/{answersData.totalAnswers}편 (단어 검사)</dd></div><div><dt>심평원 공개 통계</dt><dd>공식 714건 중 10종 · 전국/인천 (2026-12-28)</dd></div><div><dt>표시 자료</dt><dd>{live.statusLabel} · {live.latestWeek}</dd></div></dl>
         <GenrankSourceList rows={answersData.questions.map(q=>({...q,contribution:`국가검진 미언급 ${q.withoutNationalCheckup}편`}))} label="231편 저장본의 질문별 근거"/>
+        </details>
       </header>
 
       <CheckupChecker

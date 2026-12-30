@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
+import {RegionDirectory} from '@/components/RegionDirectory';
 import { JsonLd } from '@/components/JsonLd';
 import { DISCLAIMER_TEXT } from '@/lib/checkup-rules';
 import { loadInstitutionsDataset } from '@/lib/institutions-data';
@@ -37,9 +39,9 @@ export default function RegionsIndexPage() {
         <span>시도별 17개</span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="map-pin"/></span>
         <span className="eyebrow">공공데이터포털 · 2025-10-31 기준</span>
-        <h1>시도별 국가건강검진 지정기관 ({dataset.regions.length}개 시도)</h1>
+        <h1>우리 지역의 검진기관 찾기</h1>
         <p className="lead">
           전국 검진기관 총 {dataset.totalInstitutions.toLocaleString('ko-KR')}곳
           {dataset.hasGeneralData
@@ -50,40 +52,12 @@ export default function RegionsIndexPage() {
       </header>
 
       <div className="disclaimer-box">
-        <strong>데이터 범위 안내:</strong> 공공데이터포털 원본 파일(2025-10-31 기준)에는 기관명과
-        지역·검진 구분만 들어 있으며, <strong>전화번호·주소·토요일 운영 여부는 없습니다.</strong>{' '}
-        예약 전 국민건강보험공단 건강iN이나 해당 병원에 직접 확인하세요.
+        <UiIcon name="info-circle"/> 기관명·지역·검진 구분을 제공해요. <strong>전화번호·주소·운영 시간은 병원이나 공단에 직접 확인하세요.</strong>
       </div>
 
       <section className="panel">
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>시도</th>
-                <th className="num">전체 검진기관</th>
-                {dataset.hasGeneralData && <th className="num">일반검진 기관</th>}
-                <th className="num">시군구 수</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dataset.regions.map((region) => (
-                <tr key={region.slug}>
-                  <td>
-                    <Link href={`/regions/${region.slug}`} style={{ fontWeight: 700 }}>
-                      {region.name}
-                    </Link>
-                  </td>
-                  <td className="num">{region.totalCount.toLocaleString('ko-KR')}곳</td>
-                  {dataset.hasGeneralData && (
-                    <td className="num">{region.generalCount.toLocaleString('ko-KR')}곳</td>
-                  )}
-                  <td className="num">{region.sigunguStats.length}개</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2>전국 {dataset.totalInstitutions.toLocaleString('ko-KR')}곳</h2>
+        <RegionDirectory hasGeneralData={dataset.hasGeneralData} rows={dataset.regions.map(r=>({slug:r.slug,name:r.name,totalCount:r.totalCount,generalCount:r.generalCount,districts:r.sigunguStats.length}))}/>
       </section>
 
       <div className="disclaimer-box">{DISCLAIMER_TEXT}</div>

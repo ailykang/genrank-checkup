@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import {UiIcon} from './UiIcon';
 import type { CompactInstitution } from '@/lib/institutions-data';
 
 interface RegionInstitutionListProps {
@@ -42,8 +43,8 @@ export function RegionInstitutionList({
   return (
     <div>
       <div className="filter-row">
-        <label htmlFor="sigungu-filter" className="skip-link">
-          시군구 선택
+        <label htmlFor="sigungu-filter" className="filter-label">
+          <UiIcon name="map-pin"/>시군구 선택
         </label>
         <select
           id="sigungu-filter"
@@ -62,8 +63,8 @@ export function RegionInstitutionList({
           ))}
         </select>
 
-        <label htmlFor="inst-search" className="skip-link">
-          기관명 검색
+        <label htmlFor="inst-search" className="filter-label">
+          <UiIcon name="search"/>기관명 검색
         </label>
         <input
           id="inst-search"
@@ -108,7 +109,7 @@ export function RegionInstitutionList({
         <ul className="inst-list">
           {shown.map((inst, idx) => (
             <li key={`${inst.sigunguIndex}-${inst.name}-${idx}`} className="inst-row">
-              <span className="inst-name">{inst.name}</span>
+              <span className="inst-name"><UiIcon name="hospital"/>{inst.name}</span>
               <span className="inst-sub">
                 {sigunguNames[inst.sigunguIndex] ?? ''}
                 {hasGeneralData && inst.hasGeneral ? ' · 일반검진' : ''}

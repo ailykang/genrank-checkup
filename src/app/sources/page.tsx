@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
 import { JsonLd } from '@/components/JsonLd';
 import {
   COPAY_EXEMPTION_TEXT,
@@ -39,7 +40,7 @@ export default function SourcesPage() {
         <span>출처</span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="file-description"/></span>
         <span className="eyebrow">공식 근거 및 고지</span>
         <h1>공식 출처와 2027년 적용 기준</h1>
         <p className="lead">
@@ -65,7 +66,7 @@ export default function SourcesPage() {
                 {src.note}
               </p>
               <a href={src.url} target="_blank" rel="noopener noreferrer">
-                {src.url}
+                <UiIcon name="file-description"/> 공식 자료 열기
               </a>
             </article>
           ))}
@@ -75,7 +76,7 @@ export default function SourcesPage() {
       <section className="panel" aria-labelledby="cancer-table-heading">
         <h2 id="cancer-table-heading">국가 6대 암검진 기준 요약 (2027년 홀수년 적용)</h2>
         <div className="data-table-wrap">
-          <table className="data-table">
+          <table className="data-table responsive-data-table">
             <thead>
               <tr>
                 <th>암종</th>
@@ -86,40 +87,40 @@ export default function SourcesPage() {
             </thead>
             <tbody>
               <tr>
-                <td>위암</td>
-                <td>40세 이상</td>
-                <td>2년 (홀짝)</td>
-                <td>10%</td>
+                <td data-label="암종">위암</td>
+                <td data-label="대상">40세 이상</td>
+                <td data-label="주기">2년 (홀짝)</td>
+                <td data-label="본인부담">10%</td>
               </tr>
               <tr>
-                <td>유방암</td>
-                <td>여성 40세 이상</td>
-                <td>2년 (홀짝)</td>
-                <td>10%</td>
+                <td data-label="암종">유방암</td>
+                <td data-label="대상">여성 40세 이상</td>
+                <td data-label="주기">2년 (홀짝)</td>
+                <td data-label="본인부담">10%</td>
               </tr>
               <tr>
-                <td>간암</td>
-                <td>40세 이상 고위험군</td>
-                <td>6개월 (홀짝 무관)</td>
-                <td>10%</td>
+                <td data-label="암종">간암</td>
+                <td data-label="대상">40세 이상 고위험군</td>
+                <td data-label="주기">6개월 (홀짝 무관)</td>
+                <td data-label="본인부담">10%</td>
               </tr>
               <tr>
-                <td>폐암</td>
-                <td>54~74세 고위험군</td>
-                <td>2년 (홀짝)</td>
-                <td>10%</td>
+                <td data-label="암종">폐암</td>
+                <td data-label="대상">54~74세 고위험군</td>
+                <td data-label="주기">2년 (홀짝)</td>
+                <td data-label="본인부담">10%</td>
               </tr>
               <tr>
-                <td>대장암</td>
-                <td>50세 이상</td>
-                <td>매년 (홀짝 무관, 분변검사 후 양성 시 내시경)</td>
-                <td>0원</td>
+                <td data-label="암종">대장암</td>
+                <td data-label="대상">50세 이상</td>
+                <td data-label="주기">매년 (홀짝 무관, 분변검사 후 양성 시 내시경)</td>
+                <td data-label="본인부담">0원</td>
               </tr>
               <tr>
-                <td>자궁경부암</td>
-                <td>여성 20세 이상</td>
-                <td>2년 (홀짝)</td>
-                <td>0원</td>
+                <td data-label="암종">자궁경부암</td>
+                <td data-label="대상">여성 20세 이상</td>
+                <td data-label="주기">2년 (홀짝)</td>
+                <td data-label="본인부담">0원</td>
               </tr>
             </tbody>
           </table>

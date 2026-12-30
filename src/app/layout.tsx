@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import 'pretendard/dist/web/variable/pretendardvariable.css';
 import './globals.css';
+import './site-system.css';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SITE_NAME, SITE_URL } from '@/lib/site-config';

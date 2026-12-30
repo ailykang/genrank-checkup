@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {UiIcon} from '@/components/UiIcon';
 import { GenrankSourceList } from '@/components/GenrankSourceList';
 import { JsonLd } from '@/components/JsonLd';
 import { loadAnswersDataset } from '@/lib/answers-data';
@@ -44,7 +45,7 @@ export default function MethodologyPage() {
         <span>조사 방법</span>
       </nav>
 
-      <header className="hero">
+      <header className="hero page-intro"><span className="page-intro-icon"><UiIcon name="book"/></span>
         <span className="eyebrow">투명한 계산 · 단어 검사 한계 공개</span>
         <h1>조사 방법과 한계</h1>
         <p className="lead">
@@ -53,6 +54,7 @@ export default function MethodologyPage() {
         </p>
       </header>
 
+      <nav className="panel method-toc" aria-label="조사 방법 목차"><h2>조사 과정</h2>{[['dataset-method-heading','수집한 AI 답변'],['word-scan-heading','표현 검사 방법'],['rules-method-heading','공단 검진 기준'],['hira-method-heading','비급여 가격 자료'],['privacy-heading','개인정보 보호']].map(([id,title],i)=><a key={id} href={'#'+id}><span>{i+1}</span><strong>{title}</strong><UiIcon name="chevron-right"/></a>)}</nav>
       <section className="panel" aria-labelledby="dataset-method-heading">
         <h2 id="dataset-method-heading">1. GenRank AI 답 데이터 범위</h2>
         <ul>
