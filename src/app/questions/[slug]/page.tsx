@@ -156,7 +156,7 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
                 </div>
                 <p className="paid-item-why">{item.whyPaid}</p>
                 <a href={question.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
-                  GenRank 원문 ↗
+                  GenRank 원문 ↗ · 관측 주 {question.weeks.join(", ")}
                 </a>
               </div>
             ))}
@@ -167,6 +167,7 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
             검사).
           </p>
         )}
+        <p className="field-hint"><a href={question.genrankUrl} target="_blank" rel="noopener noreferrer">이 항목 집계 GenRank 원문 ↗</a> · 분모 {question.totalAnswers}편 · 관측 주 {question.weeks.join(", ")} · 명칭 등장만 집계</p>
       </section>
 
       <section className="panel" aria-labelledby="excerpts-heading">
@@ -212,12 +213,14 @@ export default async function QuestionDetailPage({ params }: QuestionPageProps) 
         <h2 id="other-questions-heading">다른 건강검진 질문 보기</h2>
         <div className="link-grid">
           {otherQuestions.map((q) => (
-            <Link key={q.slug} href={`/questions/${q.slug}`} className="nav-card">
+            <div key={q.slug}><Link href={`/questions/${q.slug}`} className="nav-card">
               <span className="nav-card-title">{q.title}</span>
               <span className="nav-card-meta">
                 답 {q.totalAnswers}편 · 국가검진 미언급 {q.withoutNationalCheckup}편 (단어 검사)
               </span>
             </Link>
+            <a href={q.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">GenRank 원문 ↗ · 관측 주 {q.weeks.join(", ")}</a>
+            </div>
           ))}
         </div>
       </section>

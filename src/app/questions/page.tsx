@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GenrankSourceList } from '@/components/GenrankSourceList';
 import { JsonLd } from '@/components/JsonLd';
 import { loadAnswersDataset } from '@/lib/answers-data';
 import { CONFIRMED_METRICS } from '@/lib/checkup-rules';
@@ -73,6 +74,8 @@ export default function QuestionsIndexPage() {
             <div className="metric-label">암검진 본인부담 10% 언급</div>
           </div>
         </div>
+        <p className="field-hint">역사적 저장본 · {dataset.weekRange.min}~{dataset.weekRange.max} · 아래 11개 질문이 전체 집계의 분모입니다.</p>
+        <GenrankSourceList rows={dataset.questions.map(q=>({...q,contribution:`국가검진 미언급 ${q.withoutNationalCheckup} · 홀짝 언급 ${q.withBirthYearParity} · 10% 언급 ${q.withCancerCopay10}`}))} label="위 4개 지표의 모든 질문별 근거"/>
       </section>
 
       <section className="panel" aria-label="질문 목록">
@@ -90,7 +93,7 @@ export default function QuestionsIndexPage() {
               <span className="nav-card-meta">측정 주: {q.weeks.join(', ')}</span>
             </Link>
             <a href={q.genrankUrl} target="_blank" rel="noopener noreferrer" className="source-link">
-              GenRank 원문 보기 ↗ · 측정 주 {q.weeks[q.weeks.length - 1]}
+              GenRank 원문 보기 ↗ · 측정 주 {q.weeks.join(", ")}
             </a>
             </div>
           ))}

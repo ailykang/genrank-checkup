@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { GenrankSourceList } from './GenrankSourceList';
 import { loadEligibilityAudit } from '@/lib/eligibility-audit';
 import { loadSemanticReview } from '@/lib/semantic-review';
 import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
@@ -19,12 +20,10 @@ export function ContrastChart() {
   const questions = loadAnswersDataset().questions;
   const audit = loadEligibilityAudit();
   const semantic=loadSemanticReview();
-  const most = (pick: (q: QuestionSummary) => number) =>
-    questions.reduce((best, q) => (pick(q) > pick(best) ? q : best), questions[0]);
-  const source: Record<RowKey, QuestionSummary> = {
-    'no-national': most((q) => q.withoutNationalCheckup),
-    parity: most((q) => q.withBirthYearParity),
-    copay: most((q) => q.withCancerCopay10),
+  const contribution:Record<RowKey,(q:QuestionSummary)=>number>={
+    'no-national':q=>q.withoutNationalCheckup,
+    parity:q=>q.withBirthYearParity,
+    copay:q=>q.withCancerCopay10,
   };
   return (
     <section className="panel section-gap" aria-labelledby="contrast-heading">
@@ -43,6 +42,7 @@ export function ContrastChart() {
         </div>
       </div>
 
+      <GenrankSourceList rows={questions} label="전체 231편의 분모·관측 주·출처"/>
       <p className="field-hint">{semantic ? `전체 본문 AI 검토: 미충족 ${semantic.counts.NOT}편 · 불명확 ${semantic.counts.AMBIGUOUS}편 · 확인된 충족 ${semantic.counts.QUALIFIES}편.` : "전체 답변의 대상 안내 의미 판정은 검증 중입니다."} <a href="#genrank-audit">검증 근거 보기</a></p>
       <ul style={{ listStyle: 'none', margin: '16px 0 0', padding: 0, display: 'grid', gap: 14 }}>
         {ROWS.map((row) => {
@@ -93,16 +93,7 @@ export function ContrastChart() {
                   />
                 )}
               </div>
-              <div className="row-source">
-                <a
-                  href={source[row.key].genrankUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="source-link"
-                >
-                  원문: {source[row.key].title} ↗
-                </a>
-              </div>
+              <GenrankSourceList rows={questions.map(q=>({...q,contribution:`해당 지표 ${contribution[row.key](q)}편`}))} label="이 지표의 모든 원문과 측정 주"/>
             </li>
           );
         })}

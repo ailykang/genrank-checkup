@@ -95,5 +95,5 @@ export function formatEvidenceShortHook(
   }
   const mentioned = bucket === 'copay10' ? evidence.copay10 : evidence.national;
   const label = bucket === 'copay10' ? '10%' : '0원';
-  return `${evidence.answers}편 조사 · 권고 ${evidence.exam} · ${label} ${mentioned}`;
+  return `${evidence.answers}편 조사 · 언급 ${evidence.exam} · ${label} ${mentioned}`;
 }

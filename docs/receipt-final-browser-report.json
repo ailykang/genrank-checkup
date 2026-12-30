@@ -1,0 +1,33 @@
+[
+  {
+    "viewport": 360,
+    "ctaHeight": 50,
+    "firstFoldCtaBottom": 791.578125,
+    "overflow": 0,
+    "copy": true,
+    "phoneAndAftercareRestoreDelete": true,
+    "errors": []
+  },
+  {
+    "viewport": 390,
+    "ctaHeight": 50,
+    "firstFoldCtaBottom": 750.046875,
+    "overflow": 0,
+    "copy": true,
+    "phoneAndAftercareRestoreDelete": true,
+    "errors": []
+  },
+  {
+    "questionDetailPages": 11,
+    "sourceAdjacent": true
+  },
+  {
+    "viewport": 1440,
+    "ctaHeight": 50,
+    "firstFoldCtaBottom": 838.5625,
+    "overflow": 0,
+    "copy": true,
+    "phoneAndAftercareRestoreDelete": true,
+    "errors": []
+  }
+]

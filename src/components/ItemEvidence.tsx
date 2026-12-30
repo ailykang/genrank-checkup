@@ -69,8 +69,8 @@ export function ItemEvidence({ itemId, itemName, bucket, age, bundle }: ItemEvid
         ) : (
           <p className="evidence-line">
             관련 질문 {evidence.slugs.length}개(AI 답 <strong>{evidence.answers}편</strong> 조사) 중{' '}
-            <strong>{evidence.exam}편</strong>이 {exam} 권했고, 그중 {keyLabelWithParticle} 언급한 답은{' '}
-            <strong className="evidence-gap">{key}편</strong>입니다(권고 {evidence.exam}편 중 미언급{' '}
+            <strong>{evidence.exam}편</strong>이 {exam} 언급했고, 그중 {keyLabelWithParticle} 언급한 답은{' '}
+            <strong className="evidence-gap">{key}편</strong>입니다(언급 {evidence.exam}편 중 미언급{' '}
             {evidence.exam - key}편).
           </p>
         )}
@@ -89,7 +89,7 @@ export function ItemEvidence({ itemId, itemName, bucket, age, bundle }: ItemEvid
               rel="noopener noreferrer"
               className="source-link"
             >
-              원문: {bundle.questions[slug].title} ↗
+              {bundle.questions[slug].weekStart} · {bundle.questions[slug].title} ↗ · 분모 {bundle.questions[slug].stats[itemId]?.answers ?? 0}편 · 검사 언급 {bundle.questions[slug].stats[itemId]?.exam ?? 0}편
             </a>
           ))}
         </p>

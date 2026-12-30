@@ -13,6 +13,7 @@ import {
   type Sex,
 } from '@/lib/checkup-rules';
 import { buildShareQuery, parseShareQuery } from '@/lib/compare';
+import type { GenrankSourceRow } from '@/components/GenrankSourceList';
 import type { PaidItemCount } from '@/lib/answers-data';
 import { ItemEvidence, type EvidenceBundle } from '@/components/ItemEvidence';
 import { AddonCostCalculator } from '@/components/AddonCostCalculator';
@@ -31,9 +32,7 @@ const nameList = (items: { name: string }[]) =>
 interface CheckupCheckerProps {
   paidItemCounts: PaidItemCount[];
   totalAnswers: number;
-  genrankUrl: string;
-  weekRangeLabel: string;
-  paidItemLinks: Record<string, string>;
+  paidItemSources: Record<string, GenrankSourceRow[]>;
   evidence: EvidenceBundle;
   hiraReadiness: HiraLiveReadiness;
   afterResults?: ReactNode;
@@ -65,9 +64,7 @@ const MONTHS_2027 = [
 export function CheckupChecker({
   paidItemCounts,
   totalAnswers,
-  genrankUrl,
-  weekRangeLabel,
-  paidItemLinks,
+  paidItemSources,
   evidence,
   hiraReadiness,
   afterResults,
@@ -776,10 +773,8 @@ export function CheckupChecker({
             onJumpToPhoneScript={handleJumpToPhoneScript}
             summary={addonSummary}
             paidItemCounts={paidItemCounts}
-            paidItemLinks={paidItemLinks}
+            paidItemSources={paidItemSources}
             totalAnswers={totalAnswers}
-            genrankUrl={genrankUrl}
-            weekRangeLabel={weekRangeLabel}
             highlightedAddonIds={highlightedAddonIds}
           />
 

@@ -10,8 +10,9 @@ import { LiveGenrankPanel } from '@/components/LiveGenrankPanel';
 import { getGenrankLive } from '@/lib/genrank-api';
 import { getHiraApiReadiness } from '@/lib/hira-api';
 import type { EvidenceBundle } from '@/components/ItemEvidence';
-import { loadAnswersDataset, type QuestionSummary } from '@/lib/answers-data';
-import { AGE_GROUPS, CONFIRMED_METRICS } from '@/lib/checkup-rules';
+import { GenrankSourceList } from '@/components/GenrankSourceList';
+import { loadAnswersDataset } from '@/lib/answers-data';
+import { AGE_GROUPS } from '@/lib/checkup-rules';
 import { loadInstitutionsDataset } from '@/lib/institutions-data';
 import { SITE_NAME, SITE_URL, pageMetadata } from '@/lib/site-config';
 
@@ -34,16 +35,11 @@ export default async function HomePage() {
   const answersData = loadAnswersDataset();
   const institutionsData = loadInstitutionsDataset();
 
-  const topBy = (pick: (q: QuestionSummary) => number) =>
-    answersData.questions.reduce((best, q) => (pick(q) > pick(best) ? q : best), answersData.questions[0]);
-  const firstQuestionUrl =
-    answersData.questions.find((q) => q.slug === 'health-checkup-best-general')?.genrankUrl ??
-    answersData.questions[0].genrankUrl;
-  const paidItemLinks = Object.fromEntries(
-    answersData.paidItemCounts.map((p) => [
-      p.key,
-      topBy((q) => q.paidItems.find((i) => i.key === p.key)?.count ?? 0).genrankUrl,
-    ])
+  const paidItemSources = Object.fromEntries(
+    answersData.paidItemCounts.map(p=>[p.key, answersData.questions.map(q=>({
+      slug:q.slug,title:q.title,genrankUrl:q.genrankUrl,weeks:q.weeks,totalAnswers:q.totalAnswers,
+      contribution:`이 명칭 언급 ${q.paidItems.find(i=>i.key===p.key)?.count??0}편`,
+    }))])
   );
   const evidence: EvidenceBundle = {
     source: live.source,
@@ -81,14 +77,13 @@ export default async function HomePage() {
         <p className="lead">병원 추천만 보고 유료 검진부터 예약하기 전에, 내 국가검진 대상과 추가 비용 질문을 확인하세요.</p>
         <a className="source-link genrank-main-attribution" href="https://www.genrank.com" target="_blank" rel="noopener noreferrer">출처: GenRank.com</a>
         <p className="evidence-strip"><a href="#genrank-audit">GenRank 231편 · 11질문 · 5주 검증 근거 ↗</a><br/><span>{semantic ? `전체 검토: 미충족 ${semantic.counts.NOT} · 불명확 ${semantic.counts.AMBIGUOUS} · 확인된 충족 ${semantic.counts.QUALIFIES}편` : "시간 후보 9편 문맥 확인 · 전체 의미 검증 중"}</span><br/><span>관측 주별 표본 3/80/64/36/48편 · 2026-09-27~12-20</span><br/><span>국가검진 언급 없음 {answersData.withoutNationalCheckup}/{answersData.totalAnswers}편(단어 검사)</span><br/><span>심평원 공식 714건 중 10종 · 전국/인천 통계(2026-12-28)</span><br/><span>표시 자료: {live.statusLabel} · {live.latestWeek}</span></p>
+        <GenrankSourceList rows={answersData.questions.map(q=>({...q,contribution:`국가검진 미언급 ${q.withoutNationalCheckup}편`}))} label="231편 저장본의 질문별 근거"/>
       </header>
 
       <CheckupChecker
         paidItemCounts={answersData.paidItemCounts}
         totalAnswers={answersData.totalAnswers}
-        genrankUrl={firstQuestionUrl}
-        weekRangeLabel={CONFIRMED_METRICS.weekRangeLabel}
-        paidItemLinks={paidItemLinks}
+        paidItemSources={paidItemSources}
         evidence={evidence}
         hiraReadiness={hiraReadiness}
         afterResults={<ContrastChart />}
@@ -121,7 +116,7 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className="source-link"
                 >
-                  GenRank 원문 ↗ · {q.weeks[q.weeks.length - 1]}
+                  GenRank 원문 ↗ · {q.weeks.join(", ")}
                 </a>
               </div>
             ))}

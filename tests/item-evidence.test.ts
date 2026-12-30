@@ -78,7 +78,7 @@ describe('항목별 AI 답 통계', () => {
     }
   });
 
-  it('항목별 요약 훅은 전체 조사 답 수·검사 권고 수·0원/10% 언급 수 분모 관계를 오독 없이 표기한다', () => {
+  it('항목별 요약 훅은 전체 조사 답 수·검사 명칭 언급 수·0원/10% 언급 수 분모 관계를 오독 없이 표기한다', () => {
     const { questions } = summarizeBulkResults(loadSnapshot());
     const statsBySlug = Object.fromEntries(questions.map((q) => [q.slug, q.itemStats]));
 
@@ -88,7 +88,7 @@ describe('항목별 AI 답 통계', () => {
     assert.equal(general50.answers, 12);
     assert.equal(general50.exam, 6);
     assert.equal(general50.national, 5);
-    assert.equal(formatEvidenceShortHook(general50, 'free'), '12편 조사 · 권고 6 · 0원 5');
+    assert.equal(formatEvidenceShortHook(general50, 'free'), '12편 조사 · 언급 6 · 0원 5');
 
     // 50세 위암검진: 1개 질문 6편 조사 -> 4편 권고 -> 0편 10% 언급
     const stomach50 = combineEvidence('cancer-stomach', evidenceSlugs('cancer-stomach', 50), statsBySlug);
@@ -96,7 +96,7 @@ describe('항목별 AI 답 통계', () => {
     assert.equal(stomach50.answers, 6);
     assert.equal(stomach50.exam, 4);
     assert.equal(stomach50.copay10, 0);
-    assert.equal(formatEvidenceShortHook(stomach50, 'copay10'), '6편 조사 · 권고 4 · 10% 0');
+    assert.equal(formatEvidenceShortHook(stomach50, 'copay10'), '6편 조사 · 언급 4 · 10% 0');
 
     // 검사 언급이 0편인 경우
     assert.equal(

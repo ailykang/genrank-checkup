@@ -1,3 +1,4 @@
+import { GenrankSourceList } from './GenrankSourceList';
 import type { GenrankLiveData } from '@/lib/genrank-api';
 
 interface LiveGenrankPanelProps {
@@ -33,7 +34,7 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
 
       <ul className="live-weeks">
         <li>
-          측정 주 <strong>{question?.weekStart || data.latestWeek}</strong>
+          {slug ? "해당 질문 측정 주" : "최신 관측 주"} <strong>{question?.weekStart || (slug ? "없음" : data.latestWeek)}</strong>
         </li>
         <li>
           다음 측정 주(예정) <strong>{data.nextWeek}</strong>
@@ -63,7 +64,7 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
                   rel="noopener noreferrer"
                   className="source-link"
                 >
-                  {question.weekStart} · GenRank.com 원문 ↗
+                  {question.weekStart} · {answer.measuredAt ? "측정 시각 "+answer.measuredAt+" · " : ""}GenRank.com 원문 ↗
                 </a>
               </li>
             ))}
@@ -72,13 +73,13 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
             <p className="empty-note">이번 측정 주에 이 질문의 답이 없습니다.</p>
           )}
         </>
-      ) : (
+      ) : slug ? (<p className="empty-note">이 질문의 현재 API/저장본 관측 답변이 없습니다. 다른 질문의 수치를 대신 표시하지 않습니다.</p>) : (
         <><p className="lead live-total">
           {data.source === "live" ? "API 관측" : "저장된 관측"} AI 답 <strong>{data.totals.answers}편</strong> 중 국가검진 언급{' '}
           <strong>{data.totals.withNationalCheckup}편</strong> · 홀짝{' '}
           <strong>{data.totals.withBirthYearParity}편</strong> · 암검진 10%{' '}
           <strong>{data.totals.withCancerCopay10}편</strong>
-        </p><p className="field-hint">{weeks[0]}~{weeks.at(-1)} · 최근 주 {data.latestWeek}: {latestCount}편 · 이전 주 포함</p><details className="sub-details"><summary>이 {data.totals.answers}편의 질문별 원문·측정 주</summary><ul>{data.questions.map(q=><li key={q.slug}><a href={q.genrankUrl} target="_blank" rel="noopener noreferrer">{q.title}</a> · {q.weekStart} · {q.answers.length}편</li>)}</ul></details></>
+        </p><p className="field-hint">{weeks[0]}~{weeks.at(-1)} · 최근 주 {data.latestWeek}: {latestCount}편 · 이전 주 포함</p><GenrankSourceList rows={data.questions.map(q=>({slug:q.slug,title:q.title,genrankUrl:q.genrankUrl,weeks:[q.weekStart],totalAnswers:q.answers.length,contribution:`국가검진 언급 ${q.withNationalCheckup} · 홀짝 언급 ${q.withBirthYearParity} · 10% 언급 ${q.withCancerCopay10}`}))} label={`이 ${data.totals.answers}편의 모든 질문별 원문·측정 주`}/></>
       )}
 
       <details className="sub-details">
@@ -97,11 +98,11 @@ export function LiveGenrankPanel({ data, slug }: LiveGenrankPanelProps) {
             {data.source === 'live' && <> · 응답 {data.latencyMs}ms</>} ·{' '}
             <a href="/api/genrank-live">JSON 보기</a> ·{' '}
             <a
-              href={question?.genrankUrl ?? data.questions[0]?.genrankUrl ?? 'https://www.genrank.com'}
+              href={question?.genrankUrl ?? 'https://www.genrank.com'}
               target="_blank"
               rel="noopener noreferrer"
             >
-              GenRank.com 질문 원문 ↗
+              {question ? "GenRank.com 질문 원문 ↗" : "GenRank.com ↗ (개별 원문은 위 목록)"}
             </a>
           </p>
         </div>

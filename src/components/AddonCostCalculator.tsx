@@ -1,5 +1,6 @@
 'use client';
 
+import { GenrankSourceList, type GenrankSourceRow } from './GenrankSourceList';
 import { HiraRegionalStats } from './HiraRegionalStats';
 import type { PaidItemCount } from '@/lib/answers-data';
 import type { HiraLiveReadiness } from '@/lib/hira-api';
@@ -24,10 +25,8 @@ interface AddonCostCalculatorProps {
   onJumpToPhoneScript: () => void;
   summary: AddonCostSummary;
   paidItemCounts: PaidItemCount[];
-  paidItemLinks: Record<string, string>;
+  paidItemSources: Record<string, GenrankSourceRow[]>;
   totalAnswers: number;
-  genrankUrl: string;
-  weekRangeLabel: string;
   highlightedAddonIds: ReadonlySet<string>;
 }
 
@@ -41,10 +40,8 @@ export function AddonCostCalculator({
   onJumpToPhoneScript,
   summary,
   paidItemCounts,
-  paidItemLinks,
+  paidItemSources,
   totalAnswers,
-  genrankUrl,
-  weekRangeLabel,
   highlightedAddonIds,
 }: AddonCostCalculatorProps) {
   const showPrices = readiness.allowPriceDisplay;
@@ -66,7 +63,7 @@ export function AddonCostCalculator({
     const price = showPrices ? getHiraPriceForItem(item, tier) : null;
     const mentionCount = countByPaidKey.get(item.genrankPaidKey) ?? 0;
     const isHighlighted = highlightedAddonIds.has(item.id);
-    const linkUrl = paidItemLinks[item.genrankPaidKey] ?? genrankUrl;
+    const sourceRows = paidItemSources[item.genrankPaidKey] ?? [];
     const isExcluded = item.status !== 'matched';
 
     return (
@@ -115,12 +112,10 @@ export function AddonCostCalculator({
         <div className="addon-meta-row">
           <span className="addon-why">{item.whyPaid}</span>
           <span className="addon-genrank">
-            AI {mentionCount}/{totalAnswers}편 언급 ·{' '}
-            <a href={linkUrl} target="_blank" rel="noopener noreferrer">
-              GenRank 원문 ↗
-            </a>
+            AI {mentionCount}/{totalAnswers}편 명칭 언급 (단어 검사)
           </span>
         </div>
+        <GenrankSourceList rows={sourceRows} label="위 수치의 질문별 원문·기간"/>
       </div>
     );
   }
@@ -138,7 +133,7 @@ export function AddonCostCalculator({
             {showPrices ? '선택한 추가 검사 예상 자비' : '선택한 추가 검사 비용 확인 질문'}
           </h2>
           <p className="field-hint">
-            국가검진 외에 AI 답 {totalAnswers}편에서 자주 권하는 비급여 검사예요. 받을 항목을 고르면
+            저장된 AI 답 {totalAnswers}편에서 검사 명칭이 등장한 횟수입니다. 실제 의료 권고나 개인 비급여 견적이 아니에요. 받을 항목을 고르면
             병원 전화 질문에 1:1로 바로 담겨요.
           </p>
         </div>
@@ -327,12 +322,7 @@ export function AddonCostCalculator({
               </li>
             ))}
           </ul>
-          <p className="evidence-line" style={{ marginTop: 8, marginBottom: 0 }}>
-            <strong>GenRank 단어 검사:</strong> 측정 주 {weekRangeLabel} ·{' '}
-            <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
-              GenRank 원문 ↗
-            </a>
-          </p>
+          <p className="evidence-line" style={{ marginTop: 8, marginBottom: 0 }}>GenRank 저장본의 명칭 언급 통계는 위 항목별 원문 및 관측 주를 확인하세요. 의학적 권고나 개별 견적이 아닙니다.</p>
         </div>
       </details>
     </section>

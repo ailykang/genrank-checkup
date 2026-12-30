@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GenrankSourceList } from '@/components/GenrankSourceList';
 import { JsonLd } from '@/components/JsonLd';
 import { loadAnswersDataset } from '@/lib/answers-data';
 import {
@@ -71,6 +72,7 @@ export default function MethodologyPage() {
             10%를 말한 답 {CONFIRMED_METRICS.cancerCopayTenPercentCount}편입니다.
           </li>
         </ul>
+        <GenrankSourceList rows={answersData.questions.map(q=>({...q,contribution:`국가검진 미언급 ${q.withoutNationalCheckup} · 홀짝 언급 ${q.withBirthYearParity} · 10% 언급 ${q.withCancerCopay10}`}))} label="역사적 저장본 집계의 질문별 원문"/>
       </section>
 
       <section className="panel" aria-label="대상 안내 판정 검증">
