@@ -10,12 +10,35 @@ GenRank 실제 측정 답변에 소개된 검사명을 **내 공단 검진과 �
 
 **출처: GenRank.com**. 보관된 전체 본문 231편(11질문, 5주, 2026-09-27~12-20)은 별도 AI 검토 기록이며, 새로운 홈 답변의 67편 저장본/실시간 표본과 합산하지 않습니다. 231편 문맥 검토: 미충족 230·불명확 1·확인된 충족 0. 인간 독립 검토는 아닙니다. 최신 주·저장본 범위·개별 원문을 화면에서 구분합니다.
 
+
+## 실제 서비스 시연 · 2026-12-30 운영 검증
+
+**[공개 서비스 바로 가기](https://genrank-checkup.vercel.app/)** · [GenRank API 실제 응답](https://genrank-checkup.vercel.app/api/genrank-live) · [실제 API 확인 기록](docs/live-resubmit-api-proof-20261230.json) · [브라우저 검수 결과](docs/live-resubmit-browser-report-20261230.json)
+
+AI 답변을 읽고 끝나는 것이 아니라, **검진 대상과 비용의 근거 확인 → 병원에 물어볼 질문 → 예약 날짜 등록과 준비 일정**으로 이어지도록 전 화면을 개선했습니다. 모바일 실제 이용을 기준으로 검진 대상 선택, 입력·수정, 버튼 아이콘과 타이포그래피 계층을 일관되게 구성했습니다.
+
+### 모바일 실제 서비스 캡처 (390×844)
+
+| 첫 화면 · 검진 질문 시작 | 내 검진 대상과 확인 질문 |
+| --- | --- |
+| ![공개 운영 첫 화면](docs/screenshots/live-20261230-resubmit/390-01-home.png) | ![공개 운영 전화 질문 결과](docs/screenshots/live-20261230-resubmit/390-03-phone-questions.png) |
+| 검사명·GenRank 원문 대조 | 검진일 등록 · 다음 행동 |
+| ![GenRank 답변 근거](docs/screenshots/live-20261230-resubmit/390-04-ai-evidence.png) | ![검진 일정 등록 상태](docs/screenshots/live-20261230-resubmit/390-06-reminder-registered.png) |
+| D-5·D-3·D-1 단계별 준비 | 실제 231편 역사적 검토 근거 |
+| ![단계별 준비 일정](docs/screenshots/live-20261230-resubmit/390-07-reminder-stages.png) | ![검토 범위 및 표본](docs/screenshots/live-20261230-resubmit/390-08-data-evidence.png) |
+
+**서브페이지 실제 운영 캡처:** [질문별 분석](docs/screenshots/live-20261230-resubmit/390-09-questions.png) · [인천 검진기관](docs/screenshots/live-20261230-resubmit/390-10-incheon.png) · [연령별 검진](docs/screenshots/live-20261230-resubmit/390-11-ages.png)
+**데스크톱 1440px:** [첫 화면](docs/screenshots/live-20261230-resubmit/1440-01-home.png) · [질문 결과](docs/screenshots/live-20261230-resubmit/1440-03-phone-questions.png) · [준비 일정](docs/screenshots/live-20261230-resubmit/1440-07-reminder-stages.png)
+
+- 2026-12-30 공개 API HTTP 200, source=live, 최신 관측 주 2026-12-27, 실제 응답 67편 (여러 관측 주가 포함되며 전체 231편 역사적 자료와 별개).
+- 실제 공개 사이트 390×844와 1440×900에서 홈·핵심 입력/복사·검진 리마인드·질문/연령/기관 페이지 확인, 수평 넘침 0px, 브라우저 오류 0건. 달력 파일 5개 이벤트·알람 포함 확인. 캡처와 시연은 합성 정보(1977년생 여성, 예시 예약일)만 사용.
+- 캡처는 실제 공개 UI를 조작한 결과이며 목업이 아닙니다. 구체적 검진 대상은 공단에서 확정하고, 비용·일정은 병원 또는 캘린더에서 직접 확인합니다. 직접 문자/DM/푸시 발송 또는 실제 의료기관 예약 대행은 하지 않습니다.
 ## 2026-12-30 전 페이지 접근성 및 시각 개선
 
 - 내 검진과 가족 검진 선택, 빈 기본 입력, 아이콘과 문자 라벨, 결과와 수정 화면 분리.
 - 홈 하단 비용 정보, 실제 231편 역사적 데이터의 그래프, 주요 메뉴, 푸터를 같은 체계로 구성.
 - 8개 서브 템플릿(질문/질문 상세, 연령/연령 상세, 기관/기관 상세, 출처, 조사 방법)에 동일 폰트·여백·버튼·탐색 구조를 적용. 질문 검색은 실제 보관된 답변에 등장한 검사명에서 추출하고, 기관 검색은 기존 원본 자료를 사용합니다.
-- 로컬 320/390/1440px 8개 유형 및 홈에서 실제 페이지 응답, 수평 넘침 0, 질문/기관 검색, 전화 질문 복사를 확인했습니다. 공개 운영의 실제 API 데이터는 별도 확인합니다.
+- 로컬 320/390/1440px 8개 유형 및 홈에서 실제 페이지 응답, 수평 넘침 0, 질문/기관 검색, 전화 질문 복사를 확인했습니다. 현재 공개 운영의 실제 API는 위 2026-12-30 검증 기록에서 확인할 수 있습니다.
 
 ![8개 서브페이지의 실제 390px 로컬 검수 화면](docs/screenshots/site-after-montage.png)
 
@@ -50,7 +73,7 @@ npm run dev        # http://127.0.0.1:3218
 
 키는 서버 환경변수로만 받으며 소스·클라이언트 번들·응답 JSON에 들어가지 않습니다.
 
-## 실제 실행 화면 (로컬 후보)
+## 이전 제작 단계의 로컬 검수 화면 (역사적 증거)
 
 | 예약 전에 확인하기 · 390×844 | 확인 질문 결과 · 390×844 |
 |---|---|
@@ -161,13 +184,13 @@ GenRank에 수집된 건강검진 질문 11개·고유 AI 답 231편(`2026-09-27
 - **공유 카드**: 루트 `opengraph-image.tsx`·`twitter-image.tsx`와 질문·시도·연령 상세 3종의 `opengraph-image.tsx`가 빌드 때 1200×630 이미지를 미리 만듭니다(상세 42장은 `generateStaticParams`로 정적 생성 — 요청 때 만들면 서버리스 함수에 글꼴 파일이 없어 운영에서 500이 났습니다). 별도 PNG 파일은 두지 않습니다.
 - **주간 갱신**: `.github/workflows/weekly-genrank-sync.yml`이 매주 월요일 09:00(KST)에 GenRank API를 호출해 `data/questions.raw.json`을 갱신·검증하고 typecheck·test·build 후 바뀐 것이 있으면 커밋합니다. 저장소 Secrets에 `GENRANK_API_KEY`가 필요합니다.
 
-### Receipt-first local prototype (not deployed)
+### Receipt-first core workflow (deployed; earlier local evidence retained above)
 - Data source / core flow: current GenRank runtime bulk answer -> src/lib/receipt.ts literal line extraction -> ReceiptReview with selected model/date/source state. This identifies mentioned examination names, not medical recommendations.
 - Data insight: public-rule comparison highlights questions to ask; historical 231 semantic ledger retained in full evidence details.
 - Originality / UX: one receipt-style primary action, editable local profile, optional item amount entry and HIRA regional median (not a bill).
 - Revisit: explicitly saved browser-only same question + model ID item comparison across weeks; no automatic medical or price conclusion.
 - Aftercare: institution-name candidates from actual answer; user checks document issue, test result/inquiry and insurance administration. No verified hospital-specific convenience claim; official Silson24 link only.
-- Accessibility: large buttons and controls, simple Korean, keyboard native controls, full evidence expandable; prototype local-only.
+- Accessibility: large buttons and controls, simple Korean, keyboard native controls, full evidence expandable; same core flow deployed and checked on the public service.
 
 ### 예약 날짜 리마인드
 메인 및 메뉴에서 검진일 등록으로 접근합니다. 예약일/선택 시간/결과 확인일을 이 기기에만 저장하고 D-5·D-3·D-1·당일·선택 검진후 일정과 각각의 준비 확인 질문을 표시합니다. 남은 일정은 개별 VEVENT 및 VALARM이 있는 .ics로 내보낼 수 있으며, Google 캘린더에 각 일정을 추가하기 위한 링크도 제공합니다. 파일 가져오기/알림 허용/위젯 설정은 캘린더 앱에서 사용자 직접 수행; 모바일 Google Calendar 일괄 가져오기는 지원하지 않으므로 PC 가져오기 안내. 캘린더에 이미 가져온 일정 변경/삭제는 해당 캘린더에서 직접 해야 합니다. 의료기관 준비 지침을 대신하지 않습니다. 개인 정보를 별도로 수집하지 않으며 결과표 사진 및 직접 문자/DM/푸시 기능은 구현하지 않습니다.

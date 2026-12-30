@@ -1,0 +1,28 @@
+[
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "http200": true,
+    "actualClipboard": true,
+    "icsEvents": 5,
+    "icsAlarms": 5,
+    "overflow": 0,
+    "pageErrors": [],
+    "sample": "synthetic 1977 female, demo dates; local browser only"
+  },
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "http200": true,
+    "actualClipboard": true,
+    "icsEvents": 5,
+    "icsAlarms": 5,
+    "overflow": 0,
+    "pageErrors": [],
+    "sample": "synthetic 1977 female, demo dates; local browser only"
+  }
+]

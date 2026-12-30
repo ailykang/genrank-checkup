@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-30T17:32:19.7481102+09:00",
+  "http": 200,
+  "url": "https://genrank-checkup.vercel.app/api/genrank-live",
+  "source": "live",
+  "status": "live",
+  "latestWeek": "2026-12-27",
+  "totals": {
+    "answers": 67,
+    "withNationalCheckup": 40,
+    "withBirthYearParity": 1,
+    "withCancerCopay10": 0
+  },
+  "dataCheckedAt": "2026-12-30T07:14:23.102Z",
+  "runtimeCommit": "c5195e58731f515370791628d45a947d519504ec",
+  "note": "실제 공개 운영 HTTP; 저장본 231편과 현재 API 응답 분리. 문서·캡처 추가는 런타임 변경 없음."
+}
