@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {UiIcon} from '@/components/UiIcon';
 import {EvidenceBars} from '@/components/EvidenceBars';
 import { ReceiptReview } from '@/components/ReceiptReview';
+import { CheckupReminder } from '@/components/CheckupReminder';
 import { CheckupChecker } from '@/components/CheckupChecker';
 import { EligibilityAudit } from '@/components/EligibilityAudit';
 import {loadSemanticReview} from '@/lib/semantic-review';
@@ -73,6 +74,7 @@ export default async function HomePage() {
       <JsonLd data={jsonLd} />
 
       <ReceiptReview data={live} archive={answersData.questions.map(q=>({slug:q.slug,title:q.title,genrankUrl:q.genrankUrl,weeks:q.weeks,totalAnswers:q.totalAnswers,contribution:`서류 ${q.aftercareCounts.docs} · 결과 수령 ${q.aftercareCounts.results} · 보험청구 ${q.aftercareCounts.claim}`,counts:q.aftercareCounts}))} />
+      <CheckupReminder />
       <section className="core-audit-strip home-evidence" aria-label="GenRank 독립 검토 근거">
         <span className="data-kicker"><UiIcon name="chart-bar"/> 우리가 실제로 확인한 답변</span>
         <h2>AI 답변 {answersData.totalAnswers}편, 무엇이 빠졌나요?</h2>

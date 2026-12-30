@@ -62,7 +62,7 @@ export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(Genr
  <h3 className="question-preview-heading">먼저 물어볼 질문</h3>
  <ol className="result-question-list"><li><strong>{items[0]?.name??'검사 필요성'}</strong><p>{items[0]?ask(items[0]):'검사 필요성과 비용을 확인하세요.'}</p></li><li><strong>{AFTERCARE_FIELDS[0].name}</strong><p>{AFTERCARE_FIELDS[0].question}</p></li></ol>
  <button className="receipt-cta" onClick={async()=>{try{await navigator.clipboard.writeText([...items.map(i=>i.name+': '+ask(i)),...AFTERCARE_FIELDS.map(f=>f.name+': '+f.question)].join('\n'));setCopied(true);}catch{setCopied(false);}}}><UiIcon name={copied?'check':'copy'}/>{copied?'질문 복사 완료':'병원에 물어볼 질문 모두 복사'}</button>
- <p className="result-disclaimer">현행 기준의 2027년 적용 예시이며 공단 조회로 확정하세요. 검사 제외 권고가 아닙니다.</p>
+ <a className="result-reminder-link" href="#checkup-reminder"><UiIcon name="calendar"/>검진일 등록하고 알림 받기<UiIcon name="chevron-right"/></a><p className="result-disclaimer">현행 기준의 2027년 적용 예시이며 공단 조회로 확정하세요. 검사 제외 권고가 아닙니다.</p>
  </div>}
  {!done&&<>
  <div className="audience-toggle" aria-label="검진 대상 선택">{(['self','family'] as const).map(v=><button key={v} type="button" aria-pressed={audience===v} onClick={()=>{if(v!==audience){setAudience(v);setBirth(0);setSex(null);setDone(false);resetChecks();}}}><UiIcon name={v==='self'?'user':'users'}/>{v==='self'?'내 검진':'가족 검진'}</button>)}</div>
@@ -83,7 +83,7 @@ export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(Genr
  <section id="story-search" className="story-search"><h2>검사·질문 찾기</h2><label htmlFor="topic-search"><UiIcon name="search"/>궁금한 검진 이름을 입력하세요</label><input id="topic-search" type="search" placeholder="예: 위내시경" value={query} onChange={ev=>setQuery(ev.target.value)}/>
  {query.trim()&&(()=>{const norm=(v:string)=>v.toLowerCase().replace(/\s+/g,'');const q=norm(query);const seen=new Set<string>();const hits=choices.map((a,j)=>({a,j})).filter(({a})=>norm(a.title+' '+a.receiptItems.map(i=>i.name).join(' ')).includes(q)&&!seen.has(a.slug)&&(seen.add(a.slug),true));return hits.length?<ul className="story-search-list">{hits.map(({a,j})=><li key={a.slug}><button type="button" onClick={()=>{setIndex(j);setDone(false);resetChecks();document.getElementById('story-compare-title')?.scrollIntoView({block:'start'});}}>{a.title}</button></li>)}</ul>:<p role="status">다른 검사명으로 검색해 보세요.</p>})()}
  <a href="/questions">전체 질문 보기<UiIcon name="arrow-right"/></a></section>
- <section className="core-ai-source">
+ <section className="core-ai-source" id="checkup-cost">
  <p className="guide-kicker"><UiIcon name="chart-bar"/> 실제 공개 비용 자료</p>
  <h2>추가 검진 비용도 확인하세요</h2>
  <p className="receipt-note">AI 답변에서 언급된 검사명과 심평원 공개 통계를 비교합니다. 실제 병원의 견적은 아니에요.</p>

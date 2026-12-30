@@ -23,7 +23,7 @@ export function SiteHeader() {
 
         <nav className="site-nav-desktop" aria-label="주 메뉴">
           <Link href="/">내 검진 확인</Link>
-          <Link href="/questions">AI 답변 분석</Link>
+          <Link href="/#checkup-reminder">검진일 등록</Link><Link href="/questions">AI 답변 분석</Link>
           <Link href="/ages">나이별 검진</Link>
           <Link href="/regions">검진기관</Link>
           <Link href="/sources">출처·방법</Link>
@@ -35,7 +35,7 @@ export function SiteHeader() {
           </summary>
           <nav className="header-menu-panel" aria-label="모바일 전체 메뉴">
             <Link href="/"><UiIcon name="phone"/>내 검진 확인</Link>
-            <Link href="/questions"><UiIcon name="chart-bar"/>AI 답변 분석</Link>
+            <Link href="/#checkup-reminder"><UiIcon name="calendar"/>검진일 등록</Link><Link href="/questions"><UiIcon name="chart-bar"/>AI 답변 분석</Link>
             <Link href="/ages"><UiIcon name="users"/>나이별 검진</Link>
             <Link href="/regions"><UiIcon name="hospital"/>검진기관 찾기</Link>
             <Link href="/sources"><UiIcon name="file-description"/>공식 출처</Link>

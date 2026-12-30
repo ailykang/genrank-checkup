@@ -168,3 +168,7 @@ GenRank에 수집된 건강검진 질문 11개·고유 AI 답 231편(`2026-09-27
 - Revisit: explicitly saved browser-only same question + model ID item comparison across weeks; no automatic medical or price conclusion.
 - Aftercare: institution-name candidates from actual answer; user checks document issue, test result/inquiry and insurance administration. No verified hospital-specific convenience claim; official Silson24 link only.
 - Accessibility: large buttons and controls, simple Korean, keyboard native controls, full evidence expandable; prototype local-only.
+
+### 예약 날짜 리마인드
+메인 및 메뉴에서 검진일 등록으로 접근합니다. 예약일/선택 시간/결과 확인일을 이 기기에만 저장하고 D-5·D-3·D-1·당일·선택 검진후 일정과 각각의 준비 확인 질문을 표시합니다. 남은 일정은 개별 VEVENT 및 VALARM이 있는 .ics로 내보낼 수 있으며, Google 캘린더에 각 일정을 추가하기 위한 링크도 제공합니다. 파일 가져오기/알림 허용/위젯 설정은 캘린더 앱에서 사용자 직접 수행; 모바일 Google Calendar 일괄 가져오기는 지원하지 않으므로 PC 가져오기 안내. 캘린더에 이미 가져온 일정 변경/삭제는 해당 캘린더에서 직접 해야 합니다. 의료기관 준비 지침을 대신하지 않습니다. 개인 정보를 별도로 수집하지 않으며 결과표 사진 및 직접 문자/DM/푸시 기능은 구현하지 않습니다.
+각 단계에서 오늘 또는 다음 할 일을 먼저 노출하고 전화 질문 생성, 검사 검색, 비용 근거 및 검진 후 확인질문으로 복귀합니다. 해당 의료기관 안내를 우선하며 임의 금식/복약 지침을 만들지 않습니다.

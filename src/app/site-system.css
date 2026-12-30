@@ -212,3 +212,42 @@ body{background:var(--bg);color:var(--ink)}
 .legacy-evidence-list>div{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid #d9e2ee}
 .legacy-evidence-list dt{font-size:15px;color:#52657d}.legacy-evidence-list dd{margin:0;font-size:16px;color:#17283f;line-height:1.6;overflow-wrap:anywhere}
 .legacy-checkup .hero-compact{padding-top:8px}
+
+/* A real appointment reminder, independent of the personal health profile. */
+.container:has(.receipt-experience) .home-reminder{max-width:880px;background:#fff;border-radius:24px;padding:24px 20px;margin:16px auto;scroll-margin-top:84px}
+.reminder-heading{display:flex;align-items:center;gap:10px;margin-bottom:16px}.reminder-heading .data-kicker{margin:0}
+.reminder-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e8f0ff;color:#2864ce}
+.reminder-icon .ui-icon{width:24px;height:24px}
+.home-reminder h2{font-size:28px;line-height:1.32;margin:0 0 12px;font-weight:800;color:#17283f;letter-spacing:-.035em;word-break:keep-all}
+.reminder-lead{font-size:17px;line-height:1.65;color:#52657d;margin:0 0 24px;word-break:keep-all}
+.reminder-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.reminder-form label{font-size:16px;font-weight:750;color:#17283f;margin-top:8px}
+.reminder-form label small{font-size:14px;color:#52657d;font-weight:500}
+.reminder-form input{width:100%;min-width:0;box-sizing:border-box;min-height:52px;padding:10px 12px;border:1px solid #b9c7dc;border-radius:12px;font:inherit;font-size:18px;color:#17283f;background:#fff}
+.reminder-primary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;width:100%;border:0;background:#2864ce;color:#fff;border-radius:12px;font:inherit;font-size:17px;font-weight:750;cursor:pointer;margin:16px 0 0;padding:12px 8px}
+.reminder-primary:disabled{background:#dce5f4;color:#596b83;cursor:default}.reminder-primary .ui-icon{width:20px;height:20px}
+.reminder-date-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 0 16px;border-bottom:1px solid #d9e2ee}
+.reminder-date-summary small,.reminder-timeline small{display:block;color:#52657d;font-size:14px;margin-bottom:6px}
+.reminder-date-summary strong{font-size:21px;color:#17283f;display:block}.reminder-date-summary>b{font-size:21px;color:#245fc7;background:#edf3ff;padding:8px 12px;border-radius:12px}
+.reminder-timeline{margin:16px 0 0;padding:0;list-style:none}
+.reminder-timeline li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding:0 0 20px;position:relative}
+.reminder-timeline li:not(:last-child):before{content:'';position:absolute;left:8px;top:12px;bottom:-8px;width:2px;background:#d9e2ee}
+.reminder-dot{width:16px;height:16px;border-radius:50%;background:#2864ce;border:3px solid #e8f0ff;z-index:1;margin-top:3px}
+.reminder-timeline strong{font-size:17px;color:#17283f;display:block}.reminder-timeline p{margin:6px 0 0;font-size:16px;line-height:1.6;color:#52657d;word-break:keep-all}
+.reminder-timeline a{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;color:#245fc7;font-weight:650}.reminder-timeline a .ui-icon{width:16px;height:16px}
+.reminder-past .reminder-dot{background:#9ca9bc}.reminder-past strong{color:#52657d}
+.reminder-tools{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px}.reminder-tools button,.reminder-plain{display:inline-flex;align-items:center;gap:7px;min-height:44px;border:0;background:transparent;color:#245fc7;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+.reminder-tools .ui-icon{width:18px;height:18px}.reminder-tools button:last-child{color:#52657d}
+.reminder-help{margin-top:20px;border-top:1px solid #d9e2ee;padding-top:12px}.reminder-help summary{min-height:44px;font-size:16px;color:#245fc7;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}.reminder-help summary:after{content:' +';margin-left:auto}.reminder-help[open] summary:after{content:' −'}
+.reminder-help p,.reminder-privacy,.reminder-status{font-size:14px;color:#52657d;line-height:1.65;word-break:keep-all}.reminder-privacy{margin:12px 0 0}.reminder-status{margin:12px 0 0;color:#245fc7;font-weight:650}
+.result-reminder-link{display:flex;min-height:48px;align-items:center;gap:8px;color:#245fc7!important;font-weight:700;font-size:16px;text-decoration:none;margin:8px 0}.result-reminder-link .ui-icon{width:19px;height:19px}.result-reminder-link .ui-icon:last-child{margin-left:auto}
+@media(min-width:680px){.container:has(.receipt-experience) .home-reminder{padding:32px 40px;margin:24px auto}.home-reminder h2{font-size:32px}.reminder-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px;align-items:center}.reminder-form label{grid-column:1;margin:0}.reminder-form input{grid-column:2}.reminder-form .reminder-primary,.reminder-form .reminder-plain{grid-column:1/-1}}
+.reminder-steps-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0;margin:0 0 16px;border-block:1px solid #d9e2ee;color:#52657d;font-size:14px;text-align:center}
+.reminder-steps-preview span+span{border-left:1px solid #d9e2ee}.reminder-steps-preview strong{display:block;color:#245fc7;font-size:20px;margin-bottom:6px}
+.reminder-calendar-note{font-size:14px;color:#52657d;line-height:1.6;margin:8px 0 20px}
+#checkup-cost{scroll-margin-top:84px}
+.reminder-next{margin:20px 0 16px;padding:16px 0 0;border-left:3px solid #2864ce;padding-left:14px}
+.reminder-next .guide-kicker{font-size:14px;color:#245fc7;font-weight:750;display:block;margin-bottom:8px}
+.reminder-next>strong{display:block;font-size:21px;color:#17283f;line-height:1.4}.reminder-next p,.reminder-next li{font-size:16px;line-height:1.65;color:#52657d;margin:8px 0;word-break:keep-all}
+.reminder-next a{display:inline-flex;gap:6px;align-items:center;min-height:44px;font-size:16px;font-weight:700;color:#245fc7}
+.reminder-next a .ui-icon{width:18px;height:18px}.reminder-timeline .stage-action{display:flex;font-size:15px;font-weight:700;text-decoration:none}.reminder-timeline a:not(.stage-action){font-size:14px;color:#52657d}
