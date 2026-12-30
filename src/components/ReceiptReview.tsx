@@ -1,7 +1,7 @@
 'use client';
 import {useState,useEffect} from 'react';
 import type {GenrankLiveData} from '@/lib/genrank-api';
-import {evaluateCheckup2027,type Sex} from '@/lib/checkup-rules';
+import {evaluateCheckup2027,OFFICIAL_SOURCES,type Sex} from '@/lib/checkup-rules';
 import {getRegionalHiraStats,formatRegionalPrice} from '@/lib/hira-regional';
 import {compareIds,type ReceiptItem} from '@/lib/receipt';
 import {GenrankSourceList,type GenrankSourceRow} from './GenrankSourceList';
@@ -9,12 +9,12 @@ import {AFTERCARE_FIELDS,aftercareCounts,type AftercareField} from '@/lib/afterc
 import {SILSON24_SNAPSHOT,lookupSilson24} from '@/lib/silson24-snapshot';
 import {InstitutionIdentity} from './InstitutionIdentity';
 import {NHIS_IDENTITY_SNAPSHOT,NHIS_HISTORICAL_SNAPSHOT} from '@/lib/nhis-identity-snapshot';
-type Saved={key:string;week:string;ids:string[];birth:number;sex:Sex;phoneChecks?:Record<string,string>;centerChecks?:Record<string,string>};
+type Saved={key:string;week:string;ids:string[];birth:number;sex:Sex;nonOffice?:boolean;highRisk?:boolean;phoneChecks?:Record<string,string>;centerChecks?:Record<string,string>};
 const STORE='genrank-receipt-v1';
 export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(GenrankSourceRow&{counts:Record<AftercareField,number>})[]}){
  const all=data.questions.flatMap(q=>q.answers.filter(a=>a.receiptItems.length).map(a=>({...a,title:q.title,slug:q.slug,url:q.genrankUrl,week:q.weekStart})));
  const fit=(a:typeof all[number])=> (a.receiptItems.some(i=>i.rule)?10:0)+(a.receiptItems.some(i=>i.code)?10:0)+a.receiptItems.length; const choices=[...all.filter(a=>a.slug.includes('good-prices')).sort((a,b)=>fit(b)-fit(a)),...all.filter(a=>!a.slug.includes('good-prices')).sort((a,b)=>fit(b)-fit(a))];
- const [index,setIndex]=useState(0),[birth,setBirth]=useState(1985),[sex,setSex]=useState<Sex>('female'),[done,setDone]=useState(false),[saved,setSaved]=useState<Saved|null>(null),[amounts,setAmounts]=useState<Record<string,string>>({}),[region,setRegion]=useState('national'),[copied,setCopied]=useState(false),[centerChecks,setCenterChecks]=useState<Record<string,string>>({}),[phoneChecks,setPhoneChecks]=useState<Record<string,string>>({});
+ const [index,setIndex]=useState(0),[birth,setBirth]=useState(1985),[sex,setSex]=useState<Sex>('female'),[nonOffice,setNonOffice]=useState(false),[highRisk,setHighRisk]=useState(false),[done,setDone]=useState(false),[saved,setSaved]=useState<Saved|null>(null),[amounts,setAmounts]=useState<Record<string,string>>({}),[region,setRegion]=useState('national'),[copied,setCopied]=useState(false),[centerChecks,setCenterChecks]=useState<Record<string,string>>({}),[phoneChecks,setPhoneChecks]=useState<Record<string,string>>({});
  const answer=choices[index];const key=answer?answer.slug+'|'+answer.modelId:'';
  const archivedTotal=archive.reduce((n,q)=>n+q.totalAnswers,0);
  const peerAnswers=data.questions.filter(q=>q.slug===answer?.slug&&q.weekStart===answer?.week).flatMap(q=>q.answers);
@@ -23,12 +23,14 @@ export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(Genr
  const verifiedCenters=NHIS_IDENTITY_SNAPSHOT.records.map(r=>({...r,participation:lookupSilson24(r)}));
  const listedCount=verifiedCenters.filter(r=>r.participation.status==='listed').length;
  const items=answer?.receiptItems??[];const valid=Number.isInteger(birth)&&birth>=1920&&birth<=2010;
- const e=evaluateCheckup2027({birthYear:valid?birth:1985,sex,isNonOfficeWorker:false,isHighRiskLiverOrLung:false});
+ const e=evaluateCheckup2027({birthYear:valid?birth:1985,sex,isNonOfficeWorker:nonOffice,isHighRiskLiverOrLung:highRisk});
  const covered=[...e.freeItems,...e.copay10Items];
- useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const s=JSON.parse(raw) as Saved;setSaved(s);setBirth(s.birth);setSex(s.sex);const j=choices.findIndex(a=>a.slug+'|'+a.modelId===s.key);if(j>=0){setIndex(j);setDone(true);if(choices[j].week===s.week){setPhoneChecks(s.phoneChecks??{});setCenterChecks(s.centerChecks??{});}}}}catch{}},[]);
+ useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const s=JSON.parse(raw) as Saved;setSaved(s);setBirth(s.birth);setSex(s.sex);setNonOffice(s.nonOffice??false);setHighRisk(s.highRisk??false);const j=choices.findIndex(a=>a.slug+'|'+a.modelId===s.key);if(j>=0){setIndex(j);setDone(true);if(choices[j].week===s.week){setPhoneChecks(s.phoneChecks??{});setCenterChecks(s.centerChecks??{});}}}}catch{}},[]);
  const match=(i:ReceiptItem)=>covered.some(c=>c.id===i.rule);
  const ask=(i:ReceiptItem)=>!match(i)?'의료진에게 필요성과 별도 비용을 확인하세요.':i.id==='colon'?'공단 분변잠혈검사 대상인지, 양성 시 내시경 조건과 비용을 확인하세요.':i.id==='blood'?'공단 공통 혈액검사와 같은 항목인지 확인하세요.':'공단 검진과 같은 검사인지, 부담금과 추가 비용을 확인하세요.';
  const matched=items.filter(match).length;
+ const priceExamples=items.flatMap(i=>{const stat=i.code?getRegionalHiraStats(i.code,region):null;return stat?.median?[{name:i.name,median:stat.median}]:[];}).slice(0,2);
+ const showCore=()=>{const el=document.querySelector('.legacy-checkup');if(el instanceof HTMLDetailsElement)el.open=true;};
  const alternate=choices.find(a=>a.slug===answer?.slug&&a.week===answer?.week&&a.modelId!==answer?.modelId&&compareIds(items.map(i=>i.id),a.receiptItems.map(i=>i.id)).added.length+compareIds(items.map(i=>i.id),a.receiptItems.map(i=>i.id)).removed.length>0);
  const difference=alternate?compareIds(items.map(i=>i.id),alternate.receiptItems.map(i=>i.id)):null;
  const onlyHere=items.filter(i=>difference?.removed.includes(i.id));
@@ -37,35 +39,38 @@ export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(Genr
  const aftercareCount=Object.values(centerChecks).filter(x=>x==="easy"||x==="limited").length;
  const nextItem=items.find(i=>!phoneChecks[i.id]||phoneChecks[i.id]==="unknown");
  const resetChecks=()=>{setPhoneChecks({});setCenterChecks({});setAmounts({});setCopied(false)};
- const saveLocal=()=>{if(!answer?.modelId)return;const value={key,week:answer.week,ids:items.map(i=>i.id),birth,sex,phoneChecks,centerChecks};try{localStorage.setItem(STORE,JSON.stringify(value));setSaved(value);}catch{}};
+ const saveLocal=()=>{if(!answer?.modelId)return;const value={key,week:answer.week,ids:items.map(i=>i.id),birth,sex,nonOffice,highRisk,phoneChecks,centerChecks};try{localStorage.setItem(STORE,JSON.stringify(value));setSaved(value);}catch{}};
  const weeks=[...new Set(data.questions.map(q=>q.weekStart).filter(Boolean))].sort();
  const delta=saved&&saved.key===key&&saved.week!==answer?.week?compareIds(saved.ids,items.map(i=>i.id)):null;
  return <section className={"receipt-experience"+(done?" is-result":"")}>
  <header className="receipt-hero">
  <p className="receipt-eyebrow">예약 전, 한 장으로 확인 <a href="https://www.genrank.com">출처: GenRank.com</a></p>
- <h1>AI가 추천한 검진,<br/>예약 전화 전에.</h1><p className="receipt-intro">검사 비용뿐 아니라 결과지·서류까지. 전화 한 번으로 무엇을 확인할지 정해요.</p>
- <ol className="receipt-journey"><li><span>1</span>내 정보로 검사 대조</li><li><span>2</span>검사·후처리 질문 복사</li><li><span>3</span>전화 확인하고 이어보기</li></ol>
+ <h1>예약 전화 전에,<br/>내 검진 혜택부터.</h1><p className="receipt-intro">2027년 공단검진 0원·10% 대상과 AI가 추천한 추가검사, 검진 뒤 처리까지 한 번에 확인하세요.</p>
+ <ol className="receipt-journey"><li><span>1</span>공단검진 대상 확인</li><li><span>2</span>비용·실손24 대조</li><li><span>3</span>예약 전화 질문 복사</li></ol>
  </header>
  <article className="receipt-paper">
 
  <div className="receipt-head"><strong>내 검진 확인표</strong><small>2027년 기준</small></div>
  {done&&<div className="receipt-result-primary"> <h2 className="receipt-result" aria-live="polite">전화 질문이 준비됐어요.</h2>
- <p className="receipt-note">검사 {items.length}개와 서류·결과지·보험 청구 질문 3개를 한 번에 복사합니다.</p>
+ <p className="receipt-note">검사 {items.length}개와 서류·결과지·보험 청구 질문 3개를 한 번에 복사합니다.</p><ul className="core-phone-preview"><li>{items[0]?items[0].name+": "+ask(items[0]):"검사 필요성과 비용을 확인하세요."}</li><li>{AFTERCARE_FIELDS[0].question}</li></ul>
  <button className="receipt-cta" onClick={async()=>{try{await navigator.clipboard.writeText([...items.map(i=>i.name+': '+ask(i)),...AFTERCARE_FIELDS.map(f=>f.name+': '+f.question)].join('\n'));setCopied(true);}catch{setCopied(false);}}}>{copied?'질문 복사 완료':'병원에 물어볼 질문 복사'}</button> 
  <p className="receipt-note">현행 기준의 2027년 적용 예시이며 공단 조회로 확정하세요. 검사 제외 권고가 아닙니다.</p>
 </div>}
- <p className="receipt-origin">{answer?.title??'측정 답변 없음'}</p><p className="receipt-meta">{answer?.modelName} · {answer?.week} · {data.statusLabel} {answer&&<a href={answer.url}>원문 질문 ↗</a>}</p><p className="receipt-meta"><a href="#live-answer-sources">전체 {data.totals.answers}편 근거</a> · {weeks[0]}~{weeks.at(-1)}<br/>최근 주({data.latestWeek}) {data.questions.filter(q=>q.weekStart===data.latestWeek).reduce((n,q)=>n+q.answers.length,0)}편 · 이전 주 포함</p>{alternate&&<p className="receipt-insight">같은 질문·측정 주: {items.length}개 vs {alternate.receiptItems.length}개 검사명 <a href={answer?.url}>{answer?.week} 원문 ↗</a></p>}
  <div className="receipt-profile"><label>출생연도<input type="number" min="1920" max="2010" value={birth||''} onChange={ev=>{setBirth(Number(ev.target.value));setDone(false);resetChecks();}}/></label><label>성별<select value={sex} onChange={ev=>{setSex(ev.target.value as Sex);setDone(false);resetChecks();}}><option value="female">여성</option><option value="male">남성</option></select></label></div>
- {!done?<ul className="receipt-lines">{items.slice(0,2).map(i=><li key={i.id}><strong>{i.name}</strong><span>?</span></li>)}{items.length>2&&<li><small>외 {items.length-2}개 검사명</small></li>}</ul>:<div className="receipt-verdict" role="status"><div className="receipt-stamp">검산 완료</div><p>AI 답변 검사명 {items.length}개 · <a href={answer?.url}>{answer?.week} 원문 ↗</a></p><div className="receipt-totals"><div><span>공단 먼저 확인</span><b>{matched}<small>개</small></b></div><div><span>별도 확인</span><b>{items.length-matched}<small>개</small></b></div></div><p className="receipt-aftercare">검진 뒤 서류·결과·보험 청구 편의는 별도 확인</p></div>}
- <p className="receipt-note">AI 답변에 나온 검사명이며 실제 병원 견적은 아닙니다.</p>
- {!done?<button className="receipt-cta" disabled={!answer||!valid} onClick={()=>{setDone(true);requestAnimationFrame(()=>document.querySelector(".receipt-result-primary")?.scrollIntoView({block:"nearest",behavior:"instant"}));}}>예약 전 확인 질문 만들기 →</button>:<>
+ <div className="core-options"><label><input type="checkbox" checked={nonOffice} onChange={ev=>{setNonOffice(ev.target.checked);setDone(false);resetChecks();}}/>비사무직</label><label><input type="checkbox" checked={highRisk} onChange={ev=>{setHighRisk(ev.target.checked);setDone(false);resetChecks();}}/>간·폐암 고위험군</label></div>
+ {valid&&<section className="core-benefits" aria-label="2027년 국가검진 예상 대상"><h2>내 국가검진 예상 대상</h2><div className="core-benefit-row"><b>0원 <strong>{e.freeItems.length}개</strong></b><span>{e.freeItems.map(i=>i.name).join(' · ')||'해당 없음'}</span></div><div className="core-benefit-row"><b>10% <strong>{e.copay10Items.length}개</strong></b><span>{e.copay10Items.map(i=>i.name).join(' · ')||'해당 없음'}</span></div><p>현행 기준 예상 대상 · 본인부담 10%는 면제 조건에 따라 0원. <a href={OFFICIAL_SOURCES[0].url}>공식 기준</a> · <a href="#full-checkup" onClick={showCore}>상세 조건 확인 ↗</a></p></section>}
+ {done&&<div className="receipt-verdict" role="status"><div className="receipt-stamp">검산 완료</div><p>AI 답변 검사명 {items.length}개 · <a href={answer?.url}>{answer?.week} 원문 ↗</a></p><div className="receipt-totals"><div><span>공단 먼저 확인</span><b>{matched}<small>개</small></b></div><div><span>별도 확인</span><b>{items.length-matched}<small>개</small></b></div></div><p className="receipt-aftercare">검진 뒤 서류·결과·보험 청구 편의는 별도 확인</p></div>}
+ {!done&&<button className="receipt-cta" disabled={!answer||!valid} onClick={()=>{setDone(true);requestAnimationFrame(()=>document.querySelector(".receipt-result-primary")?.scrollIntoView({block:"nearest",behavior:"instant"}));}}>비용·예약 전화 질문 확인 →</button>}
+ <section className="core-ai-source"><h2>AI 추천 검사와 비용 비교</h2> <p className="receipt-origin">{answer?.title??'측정 답변 없음'}</p><p className="receipt-meta">{answer?.modelName} · {answer?.week} · {data.statusLabel} {answer&&<a href={answer.url}>원문 질문 ↗</a>}</p><p className="receipt-meta"><a href="#live-answer-sources">전체 {data.totals.answers}편 근거</a> · {weeks[0]}~{weeks.at(-1)}<br/>최근 주({data.latestWeek}) {data.questions.filter(q=>q.weekStart===data.latestWeek).reduce((n,q)=>n+q.answers.length,0)}편 · 이전 주 포함</p>{alternate&&<p className="receipt-insight">같은 질문·측정 주: {items.length}개 vs {alternate.receiptItems.length}개 검사명 <a href={answer?.url}>{answer?.week} 원문 ↗</a></p>}
+ <p className="core-price"><strong>심평원 비급여 공개 중간값 ({region==='incheon'?'인천':'전국'}, 2026-12-28)</strong><span>{priceExamples.length?priceExamples.map(i=>i.name+' '+formatRegionalPrice(i.median)).join(' · '):'이 답에서 대조할 검사명 미확인'}</span><a href="https://www.data.go.kr/data/15001700/openapi.do">공식 통계 ↗</a> · 동일 검사·개인 청구액 아님</p><p className="receipt-note">AI 답변에 등장한 검사명이며 실제 병원 견적은 아닙니다.</p></section>
+ {done&&<>
  {alternate&&difference&&<div className="receipt-action-finding"><strong>{answer?.modelName} 답에만 나온 검사명 {onlyHere.length}개</strong><p>{onlyHere.length?onlyHere.map(i=>i.name).join(' · '):'없음'}{onlyThere.length>0&&<> / {alternate.modelName} 답에만 나온 항목: {onlyThere.map(i=>i.name).join(' · ')}</>}</p><p>같은 질문의 {alternate.modelName} 답과 비교한 차이이며, 필요한 검사라고 단정하지 않습니다. <a href={answer?.url}>{answer?.week} 원문 확인 ↗</a></p></div>}
  <section className="aftercare-gap" aria-label="후처리 안내의 공백">
  <div className="aftercare-kicker">예약 뒤에도 필요한 것</div><h3>선택한 AI 답에 미등장한 확인 항목 {missingAdmin.length}개</h3>
  <div className="aftercare-tiles">{adminStats.map(f=><div key={f.id}><span>{AFTERCARE_FIELDS.find(a=>a.id===f.id)?.name}</span><b>{f.count}<small>/{f.total}편</small></b></div>)}</div>
  <p>같은 질문·같은 측정 주 답 {peerAnswers.length}편의 표현 등장 수입니다. 실제 병원 서비스 제공 여부는 아닙니다. <a href={answer?.url}>{answer?.week} 원문 ↗</a></p>
  <ul>{missingAdmin.map(f=><li key={f.id}>{f.question}</li>)}</ul>
- <p className="aftercare-source-summary"><strong>공식 기관 기록 대조 {listedCount}/{verifiedCenters.length} 일치</strong><br/>나머지 {verifiedCenters.length-listedCount}곳은 미확인. <a href="#aftercare-provider-proof" onClick={()=>{const el=document.getElementById("aftercare-provider-panel");if(el instanceof HTMLDetailsElement)el.open=true;}}>기관명·주소 근거 보기 ↗</a></p>
+ <p className="aftercare-source-summary"><strong>공식 기관 기록 대조 {listedCount}/{verifiedCenters.length} 일치</strong><br/>강남베드로병원 공단 2649 / 실손24 2633 주소 불일치. 나머지 포함 {verifiedCenters.length-listedCount}곳은 미확인. <a href="#aftercare-provider-proof" onClick={()=>{const el=document.getElementById("aftercare-provider-panel");if(el instanceof HTMLDetailsElement)el.open=true;}}>기관명·주소 근거 보기 ↗</a></p>
  <details className="receipt-detail"><summary>과거 {archivedTotal}편에서도 같은 안내가 있었나요?</summary>
  <p>별도 역사적 저장본(2026-09-27~12-20) · {AFTERCARE_FIELDS.map(f=>`${f.name} ${archive.reduce((n,q)=>n+q.counts[f.id],0)}/${archivedTotal}편`).join(' · ')}. 정의된 표현의 등장 수이며 전체 의미 판정이나 추천 정확도가 아닙니다.</p>
  <GenrankSourceList rows={archive} label="역사적 분모·원문·관측 주"/>

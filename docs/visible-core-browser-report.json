@@ -1,0 +1,29 @@
+[
+  {
+    "width": 360,
+    "status": 200,
+    "coreVisible": true,
+    "copyLength": 412,
+    "rows": 6,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "status": 200,
+    "coreVisible": true,
+    "copyLength": 412,
+    "rows": 6,
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "status": 200,
+    "coreVisible": true,
+    "copyLength": 412,
+    "rows": 6,
+    "overflow": 0,
+    "errors": []
+  }
+]

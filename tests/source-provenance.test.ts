@@ -16,7 +16,7 @@ test('all historical aggregate surfaces use complete question lists rather than 
 });
 test('saved personal state preserves task flags but not quote values',()=>{
  const s=fs.readFileSync('src/components/ReceiptReview.tsx','utf8');
- assert.ok(s.includes('birth,sex,phoneChecks,centerChecks}'));
+ assert.ok(s.includes('birth,sex,nonOffice,highRisk,phoneChecks,centerChecks}'));
  assert.ok(s.includes('choices[j].week===s.week'));
  assert.ok(s.includes('localStorage.removeItem(STORE)'));
 });

@@ -71,7 +71,8 @@ export default async function HomePage() {
       <JsonLd data={jsonLd} />
 
       <ReceiptReview data={live} archive={answersData.questions.map(q=>({slug:q.slug,title:q.title,genrankUrl:q.genrankUrl,weeks:q.weeks,totalAnswers:q.totalAnswers,contribution:`서류 ${q.aftercareCounts.docs} · 결과 수령 ${q.aftercareCounts.results} · 보험청구 ${q.aftercareCounts.claim}`,counts:q.aftercareCounts}))} />
-      <details className="legacy-checkup"><summary>전체 국가검진 대상·근거·기관 검색 보기</summary>
+      <section className="core-audit-strip" aria-label="GenRank 독립 검토 근거"><h2>GenRank AI 답 231편, 무엇이 빠졌나요?</h2><p><strong>국가검진 미언급 {answersData.withoutNationalCheckup}/{answersData.totalAnswers}편</strong> · 단어 검사</p><p>{semantic?`6개 AI 검토 기준 충족 ${semantic.counts.QUALIFIES}편 · 미충족 ${semantic.counts.NOT}편 · 불명확 ${semantic.counts.AMBIGUOUS}편`:'전체 의미 검토 미확인'}<br/><small>11개 질문 · 5개 측정 주 · 2026-09-27~12-20 · <Link href="/questions">질문별 원문·검토 결과 ↗</Link></small></p></section>
+      <details id="full-checkup" className="legacy-checkup"><summary>전체 국가검진 대상·근거·기관 검색 보기</summary>
       <header className="hero hero-compact">
         <h2>2027년 내 국가검진 확인</h2>
         <p className="lead">병원 추천만 보고 유료 검진부터 예약하기 전에, 내 국가검진 대상과 추가 비용 질문을 확인하세요.</p>
