@@ -1,5 +1,6 @@
 'use client';
 import {useState,useEffect} from 'react';
+import {UiIcon} from './UiIcon';
 import type {GenrankLiveData} from '@/lib/genrank-api';
 import {evaluateCheckup2027,OFFICIAL_SOURCES,type Sex} from '@/lib/checkup-rules';
 import {getRegionalHiraStats,formatRegionalPrice} from '@/lib/hira-regional';
@@ -9,12 +10,12 @@ import {AFTERCARE_FIELDS,aftercareCounts,type AftercareField} from '@/lib/afterc
 import {SILSON24_SNAPSHOT,lookupSilson24} from '@/lib/silson24-snapshot';
 import {InstitutionIdentity} from './InstitutionIdentity';
 import {NHIS_IDENTITY_SNAPSHOT,NHIS_HISTORICAL_SNAPSHOT} from '@/lib/nhis-identity-snapshot';
-type Saved={key:string;week:string;ids:string[];birth:number;sex:Sex;nonOffice?:boolean;highRisk?:boolean;phoneChecks?:Record<string,string>;centerChecks?:Record<string,string>};
+type Saved={key:string;week:string;ids:string[];birth:number;sex:Sex;audience?:'self'|'family';nonOffice?:boolean;highRisk?:boolean;phoneChecks?:Record<string,string>;centerChecks?:Record<string,string>};
 const STORE='genrank-receipt-v1';
 export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(GenrankSourceRow&{counts:Record<AftercareField,number>})[]}){
  const all=data.questions.flatMap(q=>q.answers.filter(a=>a.receiptItems.length).map(a=>({...a,title:q.title,slug:q.slug,url:q.genrankUrl,week:q.weekStart})));
  const fit=(a:typeof all[number])=> (a.receiptItems.some(i=>i.rule)?10:0)+(a.receiptItems.some(i=>i.code)?10:0)+a.receiptItems.length; const choices=[...all.filter(a=>a.slug.includes('good-prices')).sort((a,b)=>fit(b)-fit(a)),...all.filter(a=>!a.slug.includes('good-prices')).sort((a,b)=>fit(b)-fit(a))];
- const [index,setIndex]=useState(0),[birth,setBirth]=useState(1985),[sex,setSex]=useState<Sex>('female'),[nonOffice,setNonOffice]=useState(false),[highRisk,setHighRisk]=useState(false),[done,setDone]=useState(false),[saved,setSaved]=useState<Saved|null>(null),[amounts,setAmounts]=useState<Record<string,string>>({}),[region,setRegion]=useState('national'),[copied,setCopied]=useState(false),[centerChecks,setCenterChecks]=useState<Record<string,string>>({}),[phoneChecks,setPhoneChecks]=useState<Record<string,string>>({});
+ const [index,setIndex]=useState(0),[birth,setBirth]=useState(0),[sex,setSex]=useState<Sex|null>(null),[audience,setAudience]=useState<'self'|'family'>('self'),[query,setQuery]=useState(''),[nonOffice,setNonOffice]=useState(false),[highRisk,setHighRisk]=useState(false),[done,setDone]=useState(false),[saved,setSaved]=useState<Saved|null>(null),[amounts,setAmounts]=useState<Record<string,string>>({}),[region,setRegion]=useState('national'),[copied,setCopied]=useState(false),[centerChecks,setCenterChecks]=useState<Record<string,string>>({}),[phoneChecks,setPhoneChecks]=useState<Record<string,string>>({});
  const answer=choices[index];const key=answer?answer.slug+'|'+answer.modelId:'';
  const archivedTotal=archive.reduce((n,q)=>n+q.totalAnswers,0);
  const peerAnswers=data.questions.filter(q=>q.slug===answer?.slug&&q.weekStart===answer?.week).flatMap(q=>q.answers);
@@ -22,10 +23,10 @@ export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(Genr
  const adminStats=aftercareCounts(peerAnswers);
  const verifiedCenters=NHIS_IDENTITY_SNAPSHOT.records.map(r=>({...r,participation:lookupSilson24(r)}));
  const listedCount=verifiedCenters.filter(r=>r.participation.status==='listed').length;
- const items=answer?.receiptItems??[];const valid=Number.isInteger(birth)&&birth>=1920&&birth<=2010;
- const e=evaluateCheckup2027({birthYear:valid?birth:1985,sex,isNonOfficeWorker:nonOffice,isHighRiskLiverOrLung:highRisk});
+ const items=answer?.receiptItems??[];const valid=Number.isInteger(birth)&&birth>=1920&&birth<=2010&&sex!==null;
+ const e=evaluateCheckup2027({birthYear:valid?birth:1985,sex:sex??'female',isNonOfficeWorker:nonOffice,isHighRiskLiverOrLung:highRisk});
  const covered=[...e.freeItems,...e.copay10Items];
- useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const s=JSON.parse(raw) as Saved;setSaved(s);setBirth(s.birth);setSex(s.sex);setNonOffice(s.nonOffice??false);setHighRisk(s.highRisk??false);const j=choices.findIndex(a=>a.slug+'|'+a.modelId===s.key);if(j>=0){setIndex(j);setDone(true);if(choices[j].week===s.week){setPhoneChecks(s.phoneChecks??{});setCenterChecks(s.centerChecks??{});}}}}catch{}},[]);
+ useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const s=JSON.parse(raw) as Saved;setSaved(s);setBirth(s.birth);setSex(s.sex);setAudience(s.audience??'self');setNonOffice(s.nonOffice??false);setHighRisk(s.highRisk??false);const j=choices.findIndex(a=>a.slug+'|'+a.modelId===s.key);if(j>=0){setIndex(j);setDone(true);if(choices[j].week===s.week){setPhoneChecks(s.phoneChecks??{});setCenterChecks(s.centerChecks??{});}}}}catch{}},[]);
  const match=(i:ReceiptItem)=>covered.some(c=>c.id===i.rule);
  const ask=(i:ReceiptItem)=>!match(i)?'의료진에게 필요성과 별도 비용을 확인하세요.':i.id==='colon'?'공단 분변잠혈검사 대상인지, 양성 시 내시경 조건과 비용을 확인하세요.':i.id==='blood'?'공단 공통 혈액검사와 같은 항목인지 확인하세요.':'공단 검진과 같은 검사인지, 부담금과 추가 비용을 확인하세요.';
  const matched=items.filter(match).length;
@@ -39,28 +40,48 @@ export function ReceiptReview({data,archive}:{data:GenrankLiveData;archive:(Genr
  const aftercareCount=Object.values(centerChecks).filter(x=>x==="easy"||x==="limited").length;
  const nextItem=items.find(i=>!phoneChecks[i.id]||phoneChecks[i.id]==="unknown");
  const resetChecks=()=>{setPhoneChecks({});setCenterChecks({});setAmounts({});setCopied(false)};
- const saveLocal=()=>{if(!answer?.modelId)return;const value={key,week:answer.week,ids:items.map(i=>i.id),birth,sex,nonOffice,highRisk,phoneChecks,centerChecks};try{localStorage.setItem(STORE,JSON.stringify(value));setSaved(value);}catch{}};
+ const saveLocal=()=>{if(!answer?.modelId||!sex||!valid)return;const value={key,week:answer.week,ids:items.map(i=>i.id),audience,birth,sex,nonOffice,highRisk,phoneChecks,centerChecks};try{localStorage.setItem(STORE,JSON.stringify(value));setSaved(value);}catch{}};
  const weeks=[...new Set(data.questions.map(q=>q.weekStart).filter(Boolean))].sort();
  const delta=saved&&saved.key===key&&saved.week!==answer?.week?compareIds(saved.ids,items.map(i=>i.id)):null;
  return <section className={"receipt-experience"+(done?" is-result":"")}>
  <header className="receipt-hero">
- <p className="receipt-eyebrow">예약 전, 한 장으로 확인 <a href="https://www.genrank.com">출처: GenRank.com</a></p>
- <h1>예약 전화 전에,<br/>내 검진 혜택부터.</h1><p className="receipt-intro">2027년 공단검진 0원·10% 대상과 AI가 추천한 추가검사, 검진 뒤 처리까지 한 번에 확인하세요.</p>
- <ol className="receipt-journey"><li><span>1</span>공단검진 대상 확인</li><li><span>2</span>비용·실손24 대조</li><li><span>3</span>예약 전화 질문 복사</li></ol>
+ <svg className="guide-robot" width="160" height="130" viewBox="0 0 160 130" role="img" aria-label="전화기를 든 검진 안내 로봇"><ellipse cx="77" cy="120" rx="47" ry="6" fill="#dbe6f8"/><rect x="46" y="78" width="64" height="39" rx="19" fill="#dbe8ff"/><rect x="24" y="24" width="108" height="76" rx="27" fill="#d8e7ff" stroke="#8baef1" strokeWidth="2"/><rect x="35" y="49" width="85" height="37" rx="18" fill="#263a5e"/><circle cx="59" cy="65" r="5" fill="#fff"/><circle cx="97" cy="65" r="5" fill="#fff"/><path d="M71 75q8 7 16 0" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"/><rect x="40" y="25" width="77" height="20" rx="9" fill="#fff"/><path d="M78 28v14m-7-7h14" stroke="#3677e5" strokeWidth="4" strokeLinecap="round"/><path d="M115 98q20 0 22-20" stroke="#8baef1" strokeWidth="10" fill="none" strokeLinecap="round"/><path d="M137 33c-12 8-16 34-3 50 4 5 10 3 13-2l5-7-10-9-5 3q-6-9-2-21l6 1 5-14-5-3z" fill="#306cda" stroke="#fff" strokeWidth="2"/></svg>
+ <p className="guide-kicker">검진 예약 전화 전에</p><h1><span>AI가 추천한 검진,</span><span><em>그대로 예약</em>해도 될까요?</span></h1>
+ <p className="story-explanation">국가검진 혜택과 추가 비용을 살피고, <br/>병원에 물어볼 질문을 만들어 드려요.</p>
+ <a className="story-primary" href="#story-checkup"><UiIcon name="phone"/>전화할 질문 만들기</a><a className="story-find" href="#story-search"><UiIcon name="search"/>검사·질문 정보 찾기</a>
  </header>
- <article className="receipt-paper">
+ <article id="story-checkup" className="receipt-paper">
 
- <div className="receipt-head"><strong>내 검진 확인표</strong><small>2027년 기준</small></div>
- {done&&<div className="receipt-result-primary"> <h2 className="receipt-result" aria-live="polite">전화 질문이 준비됐어요.</h2>
- <p className="receipt-note">검사 {items.length}개와 서류·결과지·보험 청구 질문 3개를 한 번에 복사합니다.</p><ul className="core-phone-preview"><li>{items[0]?items[0].name+": "+ask(items[0]):"검사 필요성과 비용을 확인하세요."}</li><li>{AFTERCARE_FIELDS[0].question}</li></ul>
- <button className="receipt-cta" onClick={async()=>{try{await navigator.clipboard.writeText([...items.map(i=>i.name+': '+ask(i)),...AFTERCARE_FIELDS.map(f=>f.name+': '+f.question)].join('\n'));setCopied(true);}catch{setCopied(false);}}}>{copied?'질문 복사 완료':'병원에 물어볼 질문 복사'}</button> 
- <p className="receipt-note">현행 기준의 2027년 적용 예시이며 공단 조회로 확정하세요. 검사 제외 권고가 아닙니다.</p>
-</div>}
- <div className="receipt-profile"><div className="clinic-input-group"><label htmlFor="clinic-year">출생연도</label><div className="clinic-stepper"><button type="button" aria-label="출생연도 1년 감소" disabled={birth<=1920} onClick={()=>{setBirth(Math.max(1920,birth-1));setDone(false);resetChecks();}}>−</button><input id="clinic-year" type="number" min="1920" max="2010" value={birth||''} onChange={ev=>{setBirth(Number(ev.target.value));setDone(false);resetChecks();}}/><button type="button" aria-label="출생연도 1년 증가" disabled={birth>=2010} onClick={()=>{setBirth(Math.min(2010,birth+1));setDone(false);resetChecks();}}>+</button></div></div><fieldset className="clinic-gender"><legend>성별</legend><div>{(['female','male'] as const).map(v=><label key={v}><input type="radio" name="receipt-sex" checked={sex===v} onChange={()=>{setSex(v);setDone(false);resetChecks();}}/><span>{v==='female'?'여성':'남성'}</span></label>)}</div></fieldset></div>
- <div className="core-options"><label><span>비사무직</span><input type="checkbox" role="switch" checked={nonOffice} onChange={ev=>{setNonOffice(ev.target.checked);setDone(false);resetChecks();}}/></label><label><span>간·폐암 고위험군</span><input type="checkbox" role="switch" checked={highRisk} onChange={ev=>{setHighRisk(ev.target.checked);setDone(false);resetChecks();}}/></label></div>
+ {!done&&<div className="receipt-head"><strong>누구의 검진을 알아보세요?</strong><small>2027년 기준</small></div>}
+ {done&&<div className="receipt-result-primary">
+ <div className="result-status"><span><UiIcon name="check"/> 예약 전 확인</span><span>2027년 기준</span></div>
+ <h2 className="receipt-result" aria-live="polite">전화 질문이 준비됐어요.</h2>
+ <div className="result-profile"><span><UiIcon name={audience==='self'?'user':'users'}/> {audience==='self'?'내 검진':'가족 검진'} · {birth}년생 · {sex==='female'?'여성':'남성'}</span><button type="button" className="result-edit" onClick={()=>{setDone(false);setCopied(false);requestAnimationFrame(()=>document.getElementById('story-checkup')?.scrollIntoView({block:'start'}));}}><UiIcon name="pencil"/>정보 수정</button></div>
+ <p className="result-description">병원에 확인할 검사 {items.length}개와<br/>검진 후 서류·결과·보험 질문 3개를 정리했어요.</p>
+ <h3 className="question-preview-heading">먼저 물어볼 질문</h3>
+ <ol className="result-question-list"><li><strong>{items[0]?.name??'검사 필요성'}</strong><p>{items[0]?ask(items[0]):'검사 필요성과 비용을 확인하세요.'}</p></li><li><strong>{AFTERCARE_FIELDS[0].name}</strong><p>{AFTERCARE_FIELDS[0].question}</p></li></ol>
+ <button className="receipt-cta" onClick={async()=>{try{await navigator.clipboard.writeText([...items.map(i=>i.name+': '+ask(i)),...AFTERCARE_FIELDS.map(f=>f.name+': '+f.question)].join('\n'));setCopied(true);}catch{setCopied(false);}}}><UiIcon name={copied?'check':'copy'}/>{copied?'질문 복사 완료':'병원에 물어볼 질문 모두 복사'}</button>
+ <p className="result-disclaimer">현행 기준의 2027년 적용 예시이며 공단 조회로 확정하세요. 검사 제외 권고가 아닙니다.</p>
+ </div>}
+ {!done&&<>
+ <div className="audience-toggle" aria-label="검진 대상 선택">{(['self','family'] as const).map(v=><button key={v} type="button" aria-pressed={audience===v} onClick={()=>{if(v!==audience){setAudience(v);setBirth(0);setSex(null);setDone(false);resetChecks();}}}><UiIcon name={v==='self'?'user':'users'}/>{v==='self'?'내 검진':'가족 검진'}</button>)}</div>
+ <p className="profile-guide">{audience==='family'?'검진받으실 가족의 출생연도와 성별을 입력하세요.':'출생연도와 성별을 입력하세요.'}</p>
+ <div className="receipt-profile"><div className="clinic-input-group"><label htmlFor="clinic-year">출생연도</label><div className="clinic-stepper"><button type="button" aria-label="출생연도 1년 감소" disabled={birth<=1920} onClick={()=>{setBirth(birth?Math.max(1920,birth-1):1980);setDone(false);resetChecks();}}>−</button><input id="clinic-year" type="number" min="1920" max="2010" value={birth||''} placeholder="예: 1970" onChange={ev=>{setBirth(Number(ev.target.value));setDone(false);resetChecks();}}/><button type="button" aria-label="출생연도 1년 증가" disabled={birth>=2010} onClick={()=>{setBirth(birth?Math.min(2010,birth+1):1980);setDone(false);resetChecks();}}>+</button></div></div><fieldset className="clinic-gender"><legend>성별</legend><div>{(['female','male'] as const).map(v=><label key={v}><input type="radio" name="receipt-sex" checked={sex===v} onChange={()=>{setSex(v);setDone(false);resetChecks();}}/><span>{v==='female'?'여성':'남성'}</span></label>)}</div></fieldset></div>
+ <details className="story-advanced"><summary>추가 조건 (비사무직·고위험군)</summary><div className="core-options"><label><span>비사무직</span><input type="checkbox" role="switch" checked={nonOffice} onChange={ev=>{setNonOffice(ev.target.checked);setDone(false);resetChecks();}}/></label><label><span>간·폐암 고위험군</span><input type="checkbox" role="switch" checked={highRisk} onChange={ev=>{setHighRisk(ev.target.checked);setDone(false);resetChecks();}}/></label></div></details></>}
  {valid&&<section className="core-benefits" aria-label="2027년 국가검진 예상 대상"><h2>내 국가검진 예상 대상</h2><div className="core-benefit-row"><b>0원 <strong>{e.freeItems.length}개</strong></b><span>{e.freeItems.map(i=>i.name).join(' · ')||'해당 없음'}</span></div><div className="core-benefit-row"><b>10% <strong>{e.copay10Items.length}개</strong></b><span>{e.copay10Items.map(i=>i.name).join(' · ')||'해당 없음'}</span></div><p>현행 기준 예상 대상 · 본인부담 10%는 면제 조건에 따라 0원. <a href={OFFICIAL_SOURCES[0].url}>공식 기준</a> · <a href="#full-checkup" onClick={showCore}>상세 조건 확인 ↗</a></p></section>}
  {done&&<div className="receipt-verdict" role="status"><div className="receipt-stamp">검산 완료</div><p>AI 답변 검사명 {items.length}개 · <a href={answer?.url}>{answer?.week} 원문 ↗</a></p><div className="receipt-totals"><div><span>공단 먼저 확인</span><b>{matched}<small>개</small></b></div><div><span>별도 확인</span><b>{items.length-matched}<small>개</small></b></div></div><p className="receipt-aftercare">검진 뒤 서류·결과·보험 청구 편의는 별도 확인</p></div>}
- {!done&&<button className="receipt-cta" disabled={!answer||!valid} onClick={()=>{setDone(true);requestAnimationFrame(()=>document.querySelector(".receipt-result-primary")?.scrollIntoView({block:"nearest",behavior:"instant"}));}}>비용·예약 전화 질문 확인 →</button>}
+ {!done&&<button className="receipt-cta" disabled={!answer||!valid} onClick={()=>{setDone(true);requestAnimationFrame(()=>document.querySelector(".receipt-result-primary")?.scrollIntoView({block:"nearest",behavior:"instant"}));}}><UiIcon name="phone"/>전화할 질문 만들기</button>}
+ <section className="story-compare" aria-labelledby="story-compare-title">
+ <p className="guide-kicker">AI 답변 검산</p><h2 id="story-compare-title">같은 질문, 다른 답변</h2>
+ <p className="story-question"><span className="hospital-symbol"><UiIcon name="hospital"/></span>{answer?.title??'측정 답변 없음'}</p>
+ <div className="story-dialogue"><div className="dialogue-note"><small>검사명 언급</small><strong>{items.length}개와 {alternate?.receiptItems.length??'—'}개</strong></div>
+ <svg className="question-person" viewBox="0 0 144 152" role="img" aria-label="검진 예약을 고민하는 사람"><ellipse cx="74" cy="144" rx="51" ry="7" fill="#e1eaf9"/><path d="M25 141v-23q0-25 47-28 46 3 46 28v23" fill="#75a6ed"/><path d="M46 55q-6-28 26-33 36-4 38 36v22q-3 27-32 27-30 0-33-29Z" fill="#ffcfae"/><path d="M42 65q-9-42 23-49 34-8 49 22l-3 26-12-20q-24 8-45 3l-9 20Z" fill="#354765"/><circle cx="65" cy="66" r="3" fill="#3d4251"/><circle cx="92" cy="66" r="3" fill="#3d4251"/><path d="M74 81q7-5 14 0" stroke="#a7614d" strokeWidth="3" strokeLinecap="round" fill="none"/><path d="M99 130q-10-9-13-26" stroke="#ffcfae" strokeWidth="12" strokeLinecap="round" fill="none"/></svg>
+ <div className="dialogue-note warm"><small>예약 후 필요한 안내</small><strong>{missingAdmin.length}개 미언급</strong></div></div>
+ {alternate&&<div className="story-chart" aria-label="같은 질문의 검사명 등장 수 비교">{[{name:answer?.modelName??'선택 답변',n:items.length},{name:alternate.modelName,n:alternate.receiptItems.length}].map((v,j)=><div key={v.name} className="chart-row"><div><span>{v.name}</span><strong>{v.n}개</strong></div><div className="chart-track"><div className={'chart-fill chart-fill-'+j} style={{width:(v.n/Math.max(1,items.length,alternate.receiptItems.length)*100)+'%'}}/></div></div>)}</div>}
+ <p className="story-source">{answer?.week??data.latestWeek} 측정 · 검사명 등장 수이며 정확도나 검사 필요성을 뜻하지 않습니다. {answer&&<a href={answer.url}>GenRank 원 질문</a>}</p></section>
+ <section id="story-search" className="story-search"><h2>검사·질문 찾기</h2><label htmlFor="topic-search"><UiIcon name="search"/>궁금한 검진 이름을 입력하세요</label><input id="topic-search" type="search" placeholder="예: 위내시경" value={query} onChange={ev=>setQuery(ev.target.value)}/>
+ {query.trim()&&(()=>{const norm=(v:string)=>v.toLowerCase().replace(/\s+/g,'');const q=norm(query);const seen=new Set<string>();const hits=choices.map((a,j)=>({a,j})).filter(({a})=>norm(a.title+' '+a.receiptItems.map(i=>i.name).join(' ')).includes(q)&&!seen.has(a.slug)&&(seen.add(a.slug),true));return hits.length?<ul className="story-search-list">{hits.map(({a,j})=><li key={a.slug}><button type="button" onClick={()=>{setIndex(j);setDone(false);resetChecks();document.getElementById('story-compare-title')?.scrollIntoView({block:'start'});}}>{a.title}</button></li>)}</ul>:<p role="status">다른 검사명으로 검색해 보세요.</p>})()}
+ <a href="/questions">전체 질문 보기<UiIcon name="arrow-right"/></a></section>
  <section className="core-ai-source"><h2>AI 추천 검사와 비용 비교</h2> <p className="receipt-origin">{answer?.title??'측정 답변 없음'}</p><p className="receipt-meta">{answer?.modelName} · {answer?.week} · {data.statusLabel} {answer&&<a href={answer.url}>원문 질문 ↗</a>}</p><p className="receipt-meta"><a href="#live-answer-sources">전체 {data.totals.answers}편 근거</a> · {weeks[0]}~{weeks.at(-1)}<br/>최근 주({data.latestWeek}) {data.questions.filter(q=>q.weekStart===data.latestWeek).reduce((n,q)=>n+q.answers.length,0)}편 · 이전 주 포함</p>{alternate&&<p className="receipt-insight">같은 질문·측정 주: {items.length}개 vs {alternate.receiptItems.length}개 검사명 <a href={answer?.url}>{answer?.week} 원문 ↗</a></p>}
  <p className="core-price"><strong>심평원 비급여 공개 중간값 ({region==='incheon'?'인천':'전국'}, 2026-12-28)</strong><span>{priceExamples.length?priceExamples.map(i=>i.name+' '+formatRegionalPrice(i.median)).join(' · '):'이 답에서 대조할 검사명 미확인'}</span><a href="https://www.data.go.kr/data/15001700/openapi.do">공식 통계 ↗</a> · 동일 검사·개인 청구액 아님</p><p className="receipt-note">AI 답변에 등장한 검사명이며 실제 병원 견적은 아닙니다.</p></section>
  {done&&<>
